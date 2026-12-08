@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { registerAccount } from "@/lib/authApi";
 
 export default function RegisterPage() {
@@ -16,6 +17,7 @@ export default function RegisterPage() {
   });
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
@@ -49,16 +51,28 @@ export default function RegisterPage() {
     }
 
     setSubmitting(true);
+    setPendingVerificationEmail("");
     try {
-      await registerAccount(form);
-      router.push("/dashboard");
-      router.refresh();
+      const res = await registerAccount(form);
+      const targetEmail = res?.data?.email || form.email.trim();
+      const expiresAt =
+        res?.data?.expiresAt || new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      router.push(
+        `/verify-email?email=${encodeURIComponent(targetEmail)}&expiresAt=${encodeURIComponent(
+          expiresAt
+        )}`
+      );
     } catch (err) {
       const nextFieldErrors = {};
+      let needsVerify = false;
       if (Array.isArray(err.errors)) {
         for (const item of err.errors) {
           if (item.field) nextFieldErrors[item.field] = item.message;
+          if (item.code === "EMAIL_NOT_VERIFIED") needsVerify = true;
         }
+      }
+      if (needsVerify) {
+        setPendingVerificationEmail(form.email.trim());
       }
       setFieldErrors(nextFieldErrors);
       setFormError(err.message || "Unable to create account");
@@ -85,7 +99,15 @@ export default function RegisterPage() {
 
         {formError && (
           <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-            {formError}
+            <p>{formError}</p>
+            {pendingVerificationEmail && (
+              <Link
+                href={`/verify-email?email=${encodeURIComponent(pendingVerificationEmail)}`}
+                className="mt-2 inline-block font-semibold text-indigo-300 underline hover:text-indigo-200"
+              >
+                Verify this email now &rarr;
+              </Link>
+            )}
           </div>
         )}
 
@@ -151,15 +173,13 @@ export default function RegisterPage() {
             <label htmlFor="password" className="block text-sm font-medium text-slate-200">
               Password
             </label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="new-password"
               value={form.password}
               onChange={handleChange}
               placeholder="At least 8 characters"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
             />
             {fieldErrors.password && (
               <p className="mt-1 text-xs text-rose-400">{fieldErrors.password}</p>
@@ -170,15 +190,13 @@ export default function RegisterPage() {
             <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-200">
               Confirm password
             </label>
-            <input
+            <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              type="password"
               autoComplete="new-password"
               value={form.confirmPassword}
               onChange={handleChange}
               placeholder="Re-enter password"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
             />
             {fieldErrors.confirmPassword && (
               <p className="mt-1 text-xs text-rose-400">{fieldErrors.confirmPassword}</p>

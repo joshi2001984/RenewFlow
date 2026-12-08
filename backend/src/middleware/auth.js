@@ -1,8 +1,8 @@
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const env = require("../config/env");
-const User = require("../models/User.model");
-const Membership = require("../models/Membership.model");
+const User = require("../models/User");
+const Membership = require("../models/Membership");
 const AppError = require("../utils/AppError");
 
 const AUTH_COOKIE_NAME = "renewflow_token";

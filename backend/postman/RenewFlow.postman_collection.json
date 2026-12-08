@@ -1,0 +1,298 @@
+{
+  "info": {
+    "name": "RenewFlow API (v1)",
+    "description": "Ready-to-use Postman collection for RenewFlow Phase 1 + Phase 2 + Phase 3 backend endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1", "type": "string" },
+    { "key": "email", "value": "maya@acme.com", "type": "string" },
+    { "key": "departmentId", "value": "REPLACE_WITH_DEPARTMENT_ID", "type": "string" },
+    { "key": "vendorId", "value": "REPLACE_WITH_VENDOR_ID", "type": "string" },
+    { "key": "contractId", "value": "REPLACE_WITH_CONTRACT_ID", "type": "string" },
+    { "key": "documentId", "value": "REPLACE_WITH_DOCUMENT_ID", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth & Session (Phase 1)",
+      "item": [
+        {
+          "name": "1. Register Workspace (Sends Verification OTP)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maya Patel\",\n  \"email\": \"{{email}}\",\n  \"company\": \"Acme Corp\",\n  \"password\": \"Password123!\",\n  \"confirmPassword\": \"Password123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "2. Verify Registration Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"123456\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/verify-email", "host": ["{{baseUrl}}"], "path": ["auth", "verify-email"] }
+          }
+        },
+        {
+          "name": "3. Get Current Session (/me)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/me", "host": ["{{baseUrl}}"], "path": ["me"] }
+          }
+        },
+        {
+          "name": "4. Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Password123!\",\n  \"rememberMe\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "5. Logout",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        },
+        {
+          "name": "6. Forgot Password (Send Email OTP)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["auth", "forgot-password"] }
+          }
+        },
+        {
+          "name": "7. Reset Password with OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"NewPassword123!\",\n  \"confirmPassword\": \"NewPassword123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/reset-password", "host": ["{{baseUrl}}"], "path": ["auth", "reset-password"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workspace, Departments & Vendors (Phase 2)",
+      "item": [
+        {
+          "name": "Get Current Workspace",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/organizations/current", "host": ["{{baseUrl}}"], "path": ["organizations", "current"] }
+          }
+        },
+        {
+          "name": "Update Workspace Settings (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currency\": \"USD\",\n  \"timezone\": \"Asia/Kolkata\",\n  \"onboardingCompleted\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/organizations/current", "host": ["{{baseUrl}}"], "path": ["organizations", "current"] }
+          }
+        },
+        {
+          "name": "Create Department (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Engineering\"\n}" },
+            "url": { "raw": "{{baseUrl}}/departments", "host": ["{{baseUrl}}"], "path": ["departments"] }
+          }
+        },
+        {
+          "name": "List Departments",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/departments?status=active", "host": ["{{baseUrl}}"], "path": ["departments"], "query": [{ "key": "status", "value": "active" }] }
+          }
+        },
+        {
+          "name": "Create Vendor (Admin/Finance)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Amazon Web Services\",\n  \"category\": \"Cloud & Infrastructure\",\n  \"website\": \"https://aws.amazon.com\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/vendors", "host": ["{{baseUrl}}"], "path": ["vendors"] }
+          }
+        },
+        {
+          "name": "List Vendors",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/vendors?status=active&page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["vendors"], "query": [{ "key": "status", "value": "active" }, { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contracts, Documents & Analytics (Phase 3)",
+      "item": [
+        {
+          "name": "Get Contract Form Options (/meta)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/contracts/meta", "host": ["{{baseUrl}}"], "path": ["contracts", "meta"] }
+          }
+        },
+        {
+          "name": "Create Contract",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"AWS Production Enterprise\",\n  \"vendorId\": \"{{vendorId}}\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"category\": \"Cloud & Infrastructure\",\n  \"amount\": 49900,\n  \"currency\": \"USD\",\n  \"billingFrequency\": \"monthly\",\n  \"paymentTerms\": \"Net 30\",\n  \"startDate\": \"2026-01-01\",\n  \"renewalDate\": \"2027-01-01\",\n  \"noticeDays\": 30,\n  \"autoRenew\": true,\n  \"status\": \"active\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/contracts", "host": ["{{baseUrl}}"], "path": ["contracts"] }
+          }
+        },
+        {
+          "name": "List Contracts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/contracts?status=all&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts"],
+              "query": [
+                { "key": "status", "value": "all" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Contract Details",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/contracts/{{contractId}}", "host": ["{{baseUrl}}"], "path": ["contracts", "{{contractId}}"] }
+          }
+        },
+        {
+          "name": "Update Contract (Requires Reason)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 65000,\n  \"reason\": \"Added production GPU instances\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/contracts/{{contractId}}", "host": ["{{baseUrl}}"], "path": ["contracts", "{{contractId}}"] }
+          }
+        },
+        {
+          "name": "Duplicate Contract as Draft",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/contracts/{{contractId}}/duplicate", "host": ["{{baseUrl}}"], "path": ["contracts", "{{contractId}}", "duplicate"] }
+          }
+        },
+        {
+          "name": "Get Contract History (Versions & Audit)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/contracts/{{contractId}}/history", "host": ["{{baseUrl}}"], "path": ["contracts", "{{contractId}}", "history"] }
+          }
+        },
+        {
+          "name": "Upload PDF Document (form-data key: file)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/contracts/{{contractId}}/documents", "host": ["{{baseUrl}}"], "path": ["contracts", "{{contractId}}", "documents"] }
+          }
+        },
+        {
+          "name": "Download / Preview PDF Document",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/documents/{{documentId}}/download", "host": ["{{baseUrl}}"], "path": ["documents", "{{documentId}}", "download"] }
+          }
+        },
+        {
+          "name": "Delete PDF Document",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/documents/{{documentId}}", "host": ["{{baseUrl}}"], "path": ["documents", "{{documentId}}"] }
+          }
+        },
+        {
+          "name": "Post Contract Comment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"body\": \"Finance reviewed pricing; renewal looks good.\"\n}" },
+            "url": { "raw": "{{baseUrl}}/contracts/{{contractId}}/comments", "host": ["{{baseUrl}}"], "path": ["contracts", "{{contractId}}", "comments"] }
+          }
+        },
+        {
+          "name": "List Contract Comments",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/contracts/{{contractId}}/comments", "host": ["{{baseUrl}}"], "path": ["contracts", "{{contractId}}", "comments"] }
+          }
+        },
+        {
+          "name": "Archive Contract",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "{{baseUrl}}/contracts/{{contractId}}/archive", "host": ["{{baseUrl}}"], "path": ["contracts", "{{contractId}}", "archive"] }
+          }
+        },
+        {
+          "name": "Delete Draft Contract",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/contracts/{{contractId}}", "host": ["{{baseUrl}}"], "path": ["contracts", "{{contractId}}"] }
+          }
+        },
+        {
+          "name": "Dashboard Analytics Summary",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/analytics/summary", "host": ["{{baseUrl}}"], "path": ["analytics", "summary"] }
+          }
+        }
+      ]
+    }
+  ]
+}

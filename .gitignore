@@ -18,6 +18,9 @@ coverage/
 out/
 build/
 
+# local uploads
+uploads/
+
 # misc
 .DS_Store
 *.pem

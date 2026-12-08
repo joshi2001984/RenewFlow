@@ -7,8 +7,8 @@ import { logoutAccount } from "@/lib/authApi";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", active: true },
-  { label: "Contracts", href: "/contracts", active: false },
-  { label: "Vendors", href: "/vendors", active: false },
+  { label: "Contracts", href: "/contracts", active: true },
+  { label: "Vendors", href: "/vendors", active: true },
   { label: "Renewal Center", href: "/renewals", active: false },
   { label: "Approvals", href: "/approvals", active: false },
   { label: "Analytics", href: "/analytics", active: false },
@@ -79,7 +79,9 @@ export default function AppShell({ session, children }) {
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {NAV_ITEMS.map((item) => {
-            const isCurrent = pathname === item.href;
+            const isCurrent =
+              pathname === item.href ||
+              (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
             if (!item.active) {
               return (
                 <div

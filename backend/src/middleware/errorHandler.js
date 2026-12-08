@@ -36,6 +36,12 @@ function errorHandler(err, req, res, _next) {
   } else if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
     statusCode = 401;
     message = "Invalid or expired authentication token";
+  } else if (err.name === "MulterError") {
+    statusCode = 400;
+    message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Uploaded PDF exceeds the 10 MB size limit"
+        : err.message || "File upload error";
   }
 
   if (statusCode >= 500) {
