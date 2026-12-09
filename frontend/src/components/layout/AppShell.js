@@ -1,20 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { logoutAccount } from "@/lib/authApi";
+import { logoutAccount, switchOrganization } from "@/lib/authApi";
+import { listNotifications } from "@/lib/notificationApi";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", href: "/dashboard", active: true },
-  { label: "Contracts", href: "/contracts", active: true },
-  { label: "Vendors", href: "/vendors", active: true },
-  { label: "Renewal Center", href: "/renewals", active: false },
-  { label: "Approvals", href: "/approvals", active: false },
-  { label: "Analytics", href: "/analytics", active: false },
-  { label: "Notifications", href: "/notifications", active: false },
-  { label: "Team", href: "/team", active: false },
-  { label: "Settings", href: "/settings", active: false },
+  { label: "Dashboard", href: "/dashboard" },
+  { label: "Contracts", href: "/contracts" },
+  { label: "Vendors", href: "/vendors" },
+  { label: "Renewal Center", href: "/renewals" },
+  { label: "Approvals", href: "/approvals" },
+  { label: "Analytics", href: "/analytics" },
+  { label: "Notifications", href: "/notifications" },
+  { label: "Team", href: "/team" },
+  { label: "Settings", href: "/settings" },
 ];
 
 export default function AppShell({ session, children }) {
@@ -22,6 +23,23 @@ export default function AppShell({ session, children }) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [switchingOrg, setSwitchingOrg] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!session) return undefined;
+    let cancelled = false;
+    listNotifications({ limit: 1 })
+      .then((res) => {
+        if (!cancelled) {
+          setUnreadCount(res.data?.unreadCount || 0);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [session, pathname]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -33,6 +51,21 @@ export default function AppShell({ session, children }) {
       setLoggingOut(false);
     }
   }
+
+  async function handleSwitchWorkspace(organizationId) {
+    if (!organizationId || organizationId === session?.organization?.id) return;
+    setSwitchingOrg(true);
+    try {
+      await switchOrganization(organizationId);
+      window.dispatchEvent(new Event("renewflow:workspace-switched"));
+      router.push("/dashboard");
+      router.refresh();
+    } finally {
+      setSwitchingOrg(false);
+    }
+  }
+
+  const memberships = session?.memberships || [];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex">
@@ -69,10 +102,26 @@ export default function AppShell({ session, children }) {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Workspace
           </p>
-          <p className="mt-1 truncate text-sm font-medium text-white">
-            {session?.organization?.name || "Workspace"}
-          </p>
-          <p className="mt-0.5 text-xs text-slate-400">
+          {memberships.length > 1 ? (
+            <select
+              value={session?.organization?.id || ""}
+              disabled={switchingOrg}
+              onChange={(e) => handleSwitchWorkspace(e.target.value)}
+              aria-label="Switch active workspace"
+              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm font-medium text-white focus:border-indigo-500 focus:outline-none"
+            >
+              {memberships.map((m) => (
+                <option key={m.organizationId} value={m.organizationId}>
+                  {m.organization?.name || "Workspace"} ({m.role})
+                </option>
+              ))}
+            </select>
+          ) : (
+            <p className="mt-1 truncate text-sm font-medium text-white">
+              {session?.organization?.name || "Workspace"}
+            </p>
+          )}
+          <p className="mt-1 text-xs text-slate-400">
             Role: <span className="text-indigo-300">{session?.role}</span>
           </p>
         </div>
@@ -82,42 +131,38 @@ export default function AppShell({ session, children }) {
             const isCurrent =
               pathname === item.href ||
               (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
-            if (!item.active) {
-              return (
-                <div
-                  key={item.href}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-slate-500 cursor-not-allowed"
-                  title="Coming in next slices"
-                >
-                  <span>{item.label}</span>
-                  <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
-                    Soon
-                  </span>
-                </div>
-              );
-            }
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition ${
                   isCurrent
                     ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {item.href === "/notifications" && unreadCount > 0 && (
+                  <span className="rounded-full bg-indigo-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-slate-800 p-4">
-          <div className="mb-3">
+        <div className="border-t border-slate-800 p-4 space-y-3">
+          <Link
+            href="/profile"
+            onClick={() => setMobileOpen(false)}
+            className="block rounded-lg p-1.5 -m-1.5 hover:bg-slate-800/70 transition"
+          >
             <p className="truncate text-sm font-medium text-white">{session?.user?.name}</p>
             <p className="truncate text-xs text-slate-400">{session?.user?.email}</p>
-          </div>
+            <p className="mt-0.5 text-[11px] text-indigo-400">View profile &rarr;</p>
+          </Link>
           <button
             type="button"
             onClick={handleLogout}
@@ -144,9 +189,38 @@ export default function AppShell({ session, children }) {
               {session?.organization?.name}
             </span>
           </div>
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-            Authenticated
-          </span>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/notifications"
+              className="relative rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 flex items-center gap-1.5"
+              aria-label="Notifications"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                className="h-4 w-4 text-slate-300"
+              >
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+              <span>Inbox</span>
+              {unreadCount > 0 && (
+                <span className="rounded-full bg-indigo-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  {unreadCount}
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/profile"
+              className="hidden sm:inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 hover:border-emerald-400"
+            >
+              {session?.role}
+            </Link>
+          </div>
         </header>
 
         <main className="flex-1 p-6">{children}</main>

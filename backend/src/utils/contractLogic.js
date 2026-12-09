@@ -16,6 +16,30 @@ function calculateAnnualizedAmount(amountMinor, billingFrequency) {
 }
 
 /**
+ * Adds calendar months in UTC without overflowing month-end dates (e.g. Jan 31 + 1m -> Feb 28/29).
+ */
+function addMonthsUTC(dateInput, months) {
+  const src = new Date(dateInput);
+  const year = src.getUTCFullYear();
+  const month = src.getUTCMonth() + Math.round(months);
+  const day = src.getUTCDate();
+  const targetMonthStart = new Date(Date.UTC(year, month, 1));
+  const lastDayOfTargetMonth = new Date(
+    Date.UTC(targetMonthStart.getUTCFullYear(), targetMonthStart.getUTCMonth() + 1, 0)
+  ).getUTCDate();
+  return new Date(
+    Date.UTC(
+      targetMonthStart.getUTCFullYear(),
+      targetMonthStart.getUTCMonth(),
+      Math.min(day, lastDayOfTargetMonth),
+      src.getUTCHours(),
+      src.getUTCMinutes(),
+      src.getUTCSeconds()
+    )
+  );
+}
+
+/**
  * Calendar-day subtraction in UTC: cancellationDeadline = renewalDate - noticeDays.
  */
 function calculateCancellationDeadline(renewalDate, noticeDays = 0) {
@@ -118,6 +142,7 @@ function buildContractSnapshot(contract) {
 
 module.exports = {
   MS_PER_DAY,
+  addMonthsUTC,
   calculateAnnualizedAmount,
   calculateCancellationDeadline,
   calculateRisk,

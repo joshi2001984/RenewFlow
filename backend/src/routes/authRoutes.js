@@ -1,5 +1,6 @@
 const express = require("express");
 const rateLimit = require("express-rate-limit");
+const { authenticate } = require("../middleware/auth");
 const validate = require("../middleware/validate");
 const {
   registerSchema,
@@ -9,6 +10,7 @@ const {
   verifyEmailSchema,
   resendVerificationSchema,
 } = require("../validations/authValidation");
+const { switchOrganizationSchema } = require("../validations/meValidation");
 const authController = require("../controllers/authController");
 
 const router = express.Router();
@@ -67,6 +69,12 @@ router.post(
   resetLimiter,
   validate({ body: resetPasswordSchema }),
   authController.resetPassword
+);
+router.post(
+  "/switch-organization",
+  authenticate,
+  validate({ body: switchOrganizationSchema }),
+  authController.switchOrganization
 );
 
 module.exports = router;

@@ -45,5 +45,15 @@ export function useAuthSession() {
     setReloadKey((k) => k + 1);
   }, []);
 
+  useEffect(() => {
+    function handleWorkspaceSwitch() {
+      reload();
+    }
+    window.addEventListener("renewflow:workspace-switched", handleWorkspaceSwitch);
+    return () => {
+      window.removeEventListener("renewflow:workspace-switched", handleWorkspaceSwitch);
+    };
+  }, [reload]);
+
   return { session, loading, error, reload };
 }

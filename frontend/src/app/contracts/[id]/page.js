@@ -20,6 +20,7 @@ import {
 } from "@/lib/contractApi";
 import {
   daysUntil,
+  formatAuditAction,
   formatDate,
   formatDateTime,
   formatMoney,
@@ -264,6 +265,14 @@ export default function ContractDetailPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
+                {["active", "pending_renewal"].includes(c.status) && (
+                  <Link
+                    href={`/renewals/${c.id}/review`}
+                    className="rounded-lg bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-400"
+                  >
+                    Start Renewal Review
+                  </Link>
+                )}
                 {canManage && (
                   <Link
                     href={`/contracts/${c.id}/edit`}
@@ -568,7 +577,9 @@ export default function ContractDetailPage() {
                           className="rounded-lg border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-xs"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-semibold text-indigo-300">{a.action}</span>
+                            <span className="font-semibold text-indigo-300">
+                              {formatAuditAction(a.action)}
+                            </span>
                             <span className="text-slate-400">
                               {formatDateTime(a.createdAt, tz)}
                             </span>

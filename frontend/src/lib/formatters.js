@@ -86,3 +86,33 @@ export function statusBadgeClasses(status) {
       return "border border-slate-700 bg-slate-800 text-slate-400";
   }
 }
+
+const AUDIT_ACTION_LABELS = {
+  "contract.created": "Created contract",
+  "contract.updated": "Updated contract",
+  "contract.archived": "Archived contract",
+  "contract.deleted_draft": "Deleted draft contract",
+  "contract.renewed": "Completed contract renewal",
+  "contract.cancelled": "Completed contract cancellation",
+  "document.uploaded": "Uploaded PDF document",
+  "document.deleted": "Removed PDF document",
+  "comment.added": "Added internal comment",
+  "renewal_request.submitted": "Submitted renewal request",
+  "renewal_request.approved": "Approved renewal request",
+  "renewal_request.rejected": "Rejected renewal request",
+  "renewal_request.changes_requested": "Requested changes on renewal",
+  "security.password_reset_requested": "Requested password reset OTP",
+  "security.password_reset_completed": "Completed password reset",
+  "invitation.sent": "Sent team invitation",
+  "invitation.accepted": "Accepted team invitation",
+  "invitation.revoked": "Revoked team invitation",
+  "membership.updated": "Updated team member",
+};
+
+export function formatAuditAction(action = "") {
+  if (AUDIT_ACTION_LABELS[action]) {
+    return AUDIT_ACTION_LABELS[action];
+  }
+  const readable = String(action).replace(/[._]/g, " ").trim();
+  return readable ? readable.charAt(0).toUpperCase() + readable.slice(1) : "Activity recorded";
+}

@@ -103,6 +103,47 @@ async function me(req, res) {
   });
 }
 
+async function switchOrganization(req, res) {
+  const { token, maxAgeMs, session } = await authService.switchOrganization({
+    user: req.user,
+    organizationId: req.body.organizationId,
+  });
+  res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions(maxAgeMs));
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    data: session,
+    message: "Switched active workspace",
+  });
+}
+
+async function updateProfile(req, res) {
+  const user = await authService.updateMyProfile({
+    userId: req.user._id,
+    payload: req.body,
+  });
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    data: user,
+    message: "Profile updated successfully",
+  });
+}
+
+async function changePassword(req, res) {
+  await authService.changeMyPassword({
+    userId: req.user._id,
+    currentPassword: req.body.currentPassword,
+    newPassword: req.body.newPassword,
+  });
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    data: null,
+    message: "Password changed successfully",
+  });
+}
+
 module.exports = {
   register,
   verifyEmail,
@@ -112,4 +153,7 @@ module.exports = {
   forgotPassword,
   resetPassword,
   me,
+  switchOrganization,
+  updateProfile,
+  changePassword,
 };

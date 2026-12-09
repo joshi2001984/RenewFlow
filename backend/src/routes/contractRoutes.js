@@ -15,6 +15,8 @@ const {
 const contractController = require("../controllers/contractController");
 const documentController = require("../controllers/documentController");
 const commentController = require("../controllers/commentController");
+const renewalController = require("../controllers/renewalController");
+const { createOrUpdateRenewalRequestSchema } = require("../validations/renewalValidation");
 
 const router = express.Router();
 
@@ -119,6 +121,13 @@ router.post(
   "/:id/comments",
   validate({ params: idParamSchema, body: createCommentSchema }),
   commentController.create
+);
+
+// Renewal / cancellation request on contract
+router.post(
+  "/:id/renewal-requests",
+  validate({ params: idParamSchema, body: createOrUpdateRenewalRequestSchema }),
+  renewalController.submitForContract
 );
 
 module.exports = router;

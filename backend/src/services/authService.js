@@ -8,7 +8,10 @@ const {
   buildVerifyRegistrationOtpEmail,
   buildWelcomeSecurityEmail,
   buildPlatformNewWorkspaceAlertEmail,
+  buildEmployeePasswordResetAdminAlertEmail,
 } = require("../utils/emailTemplates");
+const { createNotification } = require("./notificationService");
+const { recordAuditLog } = require("./auditService");
 const User = require("../models/User");
 const Organization = require("../models/Organization");
 const Membership = require("../models/Membership");
@@ -417,6 +420,104 @@ async function getCurrentSession({ user, organization, membership }) {
   };
 }
 
+async function notifyWorkspaceAdminsOfMemberPasswordReset({ user, eventType }) {
+  try {
+    const memberMemberships = await Membership.find({
+      userId: user._id,
+      status: "active",
+    }).populate("organizationId", "name");
+
+    const nonAdminMemberships = memberMemberships.filter(
+      (m) => m.organizationId && m.role !== "Admin"
+    );
+    if (nonAdminMemberships.length === 0) return;
+
+    const isCompleted = eventType === "completed";
+    const action = isCompleted
+      ? "security.password_reset_completed"
+      : "security.password_reset_requested";
+    const title = isCompleted
+      ? `Security alert: ${user.name} reset their password`
+      : `Security alert: ${user.name} requested a password reset`;
+    const timestamp = new Date();
+    const jobs = [];
+
+    for (const memberMembership of nonAdminMemberships) {
+      const org = memberMembership.organizationId;
+
+      jobs.push(
+        recordAuditLog({
+          organizationId: org._id,
+          actorId: user._id,
+          action,
+          entityType: "membership",
+          entityId: memberMembership._id,
+          after: {
+            email: user.email,
+            role: memberMembership.role,
+            event: eventType,
+          },
+        })
+      );
+
+      const adminMemberships = await Membership.find({
+        organizationId: org._id,
+        role: "Admin",
+        status: "active",
+      }).populate("userId", "name email status");
+
+      const message = `${user.name} (${user.email}, role: ${memberMembership.role}) ${
+        isCompleted
+          ? "completed a self-service password reset"
+          : "submitted a Forgot Password (OTP) request"
+      }. Review in Team if this was unexpected.`;
+
+      for (const adminMembership of adminMemberships) {
+        const adminUser = adminMembership.userId;
+        if (!adminUser || adminUser.status !== "active") continue;
+
+        jobs.push(
+          createNotification({
+            organizationId: org._id,
+            userId: adminUser._id,
+            type: "security_alert",
+            category: "security",
+            title,
+            message,
+            relatedType: "membership",
+            relatedId: memberMembership._id,
+            deepLink: "/team",
+          })
+        );
+
+        jobs.push(
+          sendEmail({
+            to: adminUser.email,
+            ...buildEmployeePasswordResetAdminAlertEmail({
+              adminName: adminUser.name,
+              employeeName: user.name,
+              employeeEmail: user.email,
+              role: memberMembership.role,
+              organizationName: org.name,
+              eventType,
+              timestamp,
+            }),
+          })
+        );
+      }
+    }
+
+    const results = await Promise.allSettled(jobs);
+    for (const res of results) {
+      if (res.status === "rejected") {
+        console.error("[Admin Security Alert Warning]", res.reason?.message || res.reason);
+      }
+    }
+  } catch (err) {
+    console.error("[Admin Security Alert Warning]", err.message || err);
+  }
+}
+
 async function requestPasswordReset({ email }) {
   const normalizedEmail = email.trim().toLowerCase();
   const user = await User.findOne({ email: normalizedEmail });
@@ -427,7 +528,7 @@ async function requestPasswordReset({ email }) {
     return { expiresInSeconds, expiresAt: fallbackExpiresAt };
   }
 
-  return createAndSendOtp({
+  const otpMeta = await createAndSendOtp({
     user,
     purpose: "password_reset",
     buildEmail: (otp, expiryMinutes) =>
@@ -437,6 +538,13 @@ async function requestPasswordReset({ email }) {
         expiryMinutes,
       }),
   });
+
+  await notifyWorkspaceAdminsOfMemberPasswordReset({
+    user,
+    eventType: "requested",
+  });
+
+  return otpMeta;
 }
 
 async function resetPasswordWithOtp({ email, otp, newPassword }) {
@@ -457,9 +565,88 @@ async function resetPasswordWithOtp({ email, otp, newPassword }) {
     user.emailVerifiedAt = new Date();
   }
   await user.save();
+
+  await notifyWorkspaceAdminsOfMemberPasswordReset({
+    user,
+    eventType: "completed",
+  });
+}
+
+async function switchOrganization({ user, organizationId }) {
+  const membership = await Membership.findOne({
+    userId: user._id,
+    organizationId,
+    status: "active",
+  }).populate("organizationId");
+
+  if (!membership || !membership.organizationId) {
+    throw new AppError("You do not have active membership in that workspace", 403);
+  }
+
+  const memberships = await Membership.find({
+    userId: user._id,
+    status: "active",
+  })
+    .sort({ createdAt: 1 })
+    .populate("organizationId");
+
+  const { token, maxAgeMs } = signAuthToken({
+    userId: user._id,
+    organizationId: membership.organizationId._id,
+    rememberMe: false,
+  });
+
+  return {
+    token,
+    maxAgeMs,
+    session: {
+      user: formatUser(user),
+      organization: formatOrganization(membership.organizationId),
+      role: membership.role,
+      memberships: memberships.filter((m) => m.organizationId).map(formatMembership),
+    },
+  };
+}
+
+async function updateMyProfile({ userId, payload }) {
+  const user = await User.findById(userId);
+  if (!user || user.status !== "active") {
+    throw new AppError("User account not found", 404);
+  }
+
+  if (payload.name !== undefined) user.name = payload.name.trim();
+  user.profile = {
+    jobTitle:
+      payload.jobTitle !== undefined ? payload.jobTitle.trim() : user.profile?.jobTitle || "",
+    phone: payload.phone !== undefined ? payload.phone.trim() : user.profile?.phone || "",
+  };
+  await user.save();
+
+  return formatUser(user);
+}
+
+async function changeMyPassword({ userId, currentPassword, newPassword }) {
+  const user = await User.findById(userId).select("+passwordHash");
+  if (!user || user.status !== "active") {
+    throw new AppError("User account not found", 404);
+  }
+
+  const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!ok) {
+    throw new AppError("Current password is incorrect", 400, [
+      { field: "currentPassword", message: "Current password is incorrect" },
+    ]);
+  }
+
+  user.passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  await user.save();
 }
 
 module.exports = {
+  formatUser,
+  formatOrganization,
+  formatMembership,
+  signAuthToken,
   registerUser,
   verifyRegistrationEmail,
   resendVerificationOtp,
@@ -467,4 +654,7 @@ module.exports = {
   getCurrentSession,
   requestPasswordReset,
   resetPasswordWithOtp,
+  switchOrganization,
+  updateMyProfile,
+  changeMyPassword,
 };

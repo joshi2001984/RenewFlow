@@ -54,3 +54,24 @@ export function resetPasswordWithOtp(payload) {
     body: payload,
   });
 }
+
+export function switchOrganization(organizationId) {
+  return apiRequest("/auth/switch-organization", {
+    method: "POST",
+    body: { organizationId },
+  });
+}
+
+export function updateMyProfile(payload) {
+  return apiRequest("/me/profile", {
+    method: "PATCH",
+    body: payload,
+  });
+}
+
+export function changeMyPassword(payload) {
+  return apiRequest("/me/change-password", {
+    method: "POST",
+    body: payload,
+  });
+}

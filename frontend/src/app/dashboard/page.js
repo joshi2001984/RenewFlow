@@ -5,6 +5,7 @@ import Link from "next/link";
 import AppShell from "@/components/layout/AppShell";
 import { getDashboardSummary } from "@/lib/analyticsApi";
 import {
+  formatAuditAction,
   formatDate,
   formatDateTime,
   formatMoney,
@@ -362,7 +363,7 @@ export default function DashboardPage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-indigo-300">
-                        {log.action}
+                        {formatAuditAction(log.action)}
                       </span>
                       <span className="text-slate-500">
                         {formatDateTime(log.createdAt, tz)}

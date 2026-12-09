@@ -265,9 +265,178 @@ function buildPlatformNewWorkspaceAlertEmail({ name, email, company, createdAt }
   return { subject, text, html, attachments };
 }
 
+function buildRenewalReminderEmail({
+  recipientName,
+  contractTitle,
+  vendorName,
+  reminderLabel,
+  renewalDateStr,
+  cancellationDeadlineStr,
+}) {
+  const safeName = escapeHtml(recipientName || "there");
+  const safeTitle = escapeHtml(contractTitle);
+  const safeVendor = escapeHtml(vendorName || "Vendor");
+  const safeLabel = escapeHtml(reminderLabel);
+  const subject = `[RenewFlow Reminder] ${contractTitle} — ${reminderLabel}`;
+
+  const text = [
+    `Hi ${recipientName || "there"},`,
+    "",
+    `Reminder for contract "${contractTitle}" (${vendorName || "Vendor"}): ${reminderLabel}.`,
+    `Renewal Date: ${renewalDateStr}`,
+    `Cancellation Notice Deadline: ${cancellationDeadlineStr}`,
+    "",
+    "Review this contract in RenewFlow's Renewal Center to submit a renewal or cancellation decision.",
+  ].join("\n");
+
+  const bodyHtml = `
+    <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#475569;">
+      Hi ${safeName}, this is an automated renewal notice for <strong>${safeTitle}</strong> (${safeVendor}).
+    </p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px 0;background-color:#fffbeb;border:1px solid #fde68a;border-radius:12px;">
+      <tr>
+        <td style="padding:16px;font-size:13px;line-height:1.7;color:#92400e;">
+          <strong>Alert:</strong> ${safeLabel}<br/>
+          <strong>Renewal Date:</strong> ${escapeHtml(renewalDateStr)}<br/>
+          <strong>Cancellation Deadline:</strong> ${escapeHtml(cancellationDeadlineStr)}
+        </td>
+      </tr>
+    </table>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">
+      Open RenewFlow &rarr; Renewal Center to review contract terms and submit a renewal or cancellation request.
+    </p>
+  `;
+
+  const { html, attachments } = wrapEmailLayout({
+    subject,
+    heading: "Upcoming contract renewal notice",
+    bodyHtml,
+    footerNote: "Automated renewal reminder",
+  });
+
+  return { subject, text, html, attachments };
+}
+
+function buildTeamInvitationEmail({
+  inviterName,
+  companyName,
+  role,
+  acceptUrl,
+  expiryDays = 7,
+}) {
+  const safeInviter = escapeHtml(inviterName || "A teammate");
+  const safeCompany = escapeHtml(companyName || "RenewFlow Workspace");
+  const safeRole = escapeHtml(role || "Employee");
+  const safeUrl = escapeHtml(acceptUrl);
+  const subject = `You're invited to join ${companyName || "RenewFlow"} on RenewFlow`;
+
+  const text = [
+    `Hi,`,
+    "",
+    `${inviterName || "A teammate"} invited you to join "${companyName}" on RenewFlow as ${role}.`,
+    "",
+    `Accept your invitation here (valid for ${expiryDays} days):`,
+    acceptUrl,
+    "",
+    "If you were not expecting this invitation, you can safely ignore this email.",
+  ].join("\n");
+
+  const bodyHtml = `
+    <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#475569;">
+      <strong>${safeInviter}</strong> invited you to join <strong>${safeCompany}</strong> on RenewFlow with the <strong>${safeRole}</strong> role.
+    </p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px 0;">
+      <tr>
+        <td align="center" style="padding:8px 0;">
+          <a href="${safeUrl}" style="display:inline-block;background-color:#4f46e5;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;padding:12px 24px;border-radius:10px;">
+            Accept Workspace Invitation
+          </a>
+        </td>
+      </tr>
+    </table>
+    <p style="margin:0 0 8px 0;font-size:12px;line-height:1.6;color:#64748b;">
+      This single-use link expires in ${expiryDays} days. Or copy this URL:
+    </p>
+    <p style="margin:0;font-size:12px;word-break:break-all;color:#4f46e5;">${safeUrl}</p>
+  `;
+
+  const { html, attachments } = wrapEmailLayout({
+    subject,
+    heading: `Join ${companyName || "RenewFlow"}`,
+    bodyHtml,
+    footerNote: "Workspace team invitation",
+  });
+
+  return { subject, text, html, attachments };
+}
+
+function buildEmployeePasswordResetAdminAlertEmail({
+  adminName,
+  employeeName,
+  employeeEmail,
+  role,
+  organizationName,
+  eventType = "requested",
+  timestamp,
+}) {
+  const isCompleted = eventType === "completed";
+  const safeAdmin = escapeHtml(adminName || "Admin");
+  const safeEmployee = escapeHtml(employeeName || "Team Member");
+  const safeEmail = escapeHtml(employeeEmail || "");
+  const safeRole = escapeHtml(role || "Employee");
+  const safeOrg = escapeHtml(organizationName || "RenewFlow Workspace");
+  const ts = timestamp ? new Date(timestamp).toISOString() : new Date().toISOString();
+  const actionLabel = isCompleted ? "completed a password reset" : "requested a password reset OTP";
+
+  const subject = `[RenewFlow Security Alert] ${employeeName || employeeEmail} ${
+    isCompleted ? "reset password" : "requested password reset"
+  } — ${organizationName || "Workspace"}`;
+
+  const text = [
+    `Hi ${adminName || "Admin"},`,
+    "",
+    `${employeeName || "A team member"} (${employeeEmail}, role: ${role}) ${actionLabel} in "${organizationName}".`,
+    `Timestamp (UTC): ${ts}`,
+    "",
+    "They are using RenewFlow's self-service email OTP recovery. If you did not expect this activity, open RenewFlow -> Team to review or suspend this member.",
+  ].join("\n");
+
+  const bodyHtml = `
+    <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#475569;">
+      Hi ${safeAdmin}, a non-admin member of <strong>${safeOrg}</strong> ${actionLabel}:
+    </p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px 0;background-color:#fff1f2;border:1px solid #fecdd3;border-radius:12px;">
+      <tr>
+        <td style="padding:16px;font-size:13px;line-height:1.75;color:#9f1239;">
+          <strong>Member:</strong> ${safeEmployee}<br/>
+          <strong>Email:</strong> ${safeEmail}<br/>
+          <strong>Role:</strong> ${safeRole}<br/>
+          <strong>Event:</strong> ${isCompleted ? "Password Reset Completed" : "Forgot Password OTP Requested"}<br/>
+          <strong>Time (UTC):</strong> ${escapeHtml(ts)}
+        </td>
+      </tr>
+    </table>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">
+      No action is needed if this was expected. If this activity looks suspicious, sign in as Admin and open <strong>Team</strong> to suspend the member immediately.
+    </p>
+  `;
+
+  const { html, attachments } = wrapEmailLayout({
+    subject,
+    heading: "Member password reset alert",
+    bodyHtml,
+    footerNote: "Workspace security alert",
+  });
+
+  return { subject, text, html, attachments };
+}
+
 module.exports = {
   buildPasswordResetOtpEmail,
   buildVerifyRegistrationOtpEmail,
   buildWelcomeSecurityEmail,
   buildPlatformNewWorkspaceAlertEmail,
+  buildRenewalReminderEmail,
+  buildTeamInvitationEmail,
+  buildEmployeePasswordResetAdminAlertEmail,
 };

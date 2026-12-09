@@ -491,3 +491,284 @@ Base URL: `http://localhost:5000/api/v1`
 * **URL:** `http://localhost:5000/api/v1/analytics/summary`
 * **Body:** None
 * **Expected (`200 OK`):** Live MongoDB `kpis`, `spendByCategory`, `renewalsByMonth`, `upcomingRenewals`, and `recentActivity`.
+
+
+---
+
+## Phase 4 — Renewal Center, Approvals, Notifications & Reminder Engine
+
+### 41. List Renewal Center Items
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/renewals?windowDays=90`
+* **Body:** None *(optional query params: `search`, `riskLevel`, `windowDays`, `decisionStatus`)*
+* **Expected (`200 OK`):** Active/pending-renewal contracts with `daysRemaining`, `daysToCancel`, `riskLevel`, and `latestRequest`.
+
+---
+
+### 42. Submit (or Save Draft) Renewal / Cancellation Request
+* **Method:** `POST`
+* **URL:** `http://localhost:5000/api/v1/contracts/<CONTRACT_ID>/renewal-requests`
+* **Headers:** `Content-Type: application/json`
+* **Body (`raw` → `JSON` — Renew Example):**
+```json
+{
+  "action": "submit",
+  "decision": "renew",
+  "proposedAmount": 70000,
+  "proposedTermMonths": 12,
+  "proposedBillingFrequency": "monthly",
+  "reason": "Expanding production usage for next year",
+  "notes": "Negotiated 1-year rate lock"
+}
+```
+*(Or Cancel Example: `{ "action": "submit", "decision": "cancel", "intendedCancellationDate": "2026-12-15", "noticeConfirmed": true, "reason": "Consolidating vendors" }`.)*
+* **Expected (`201 Created`):** Creates `pending` request and notifies approvers. Copy `data.id` as `<REQUEST_ID>`.
+
+---
+
+### 43. List Approval Requests
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/renewal-requests?status=pending&page=1&limit=20`
+* **Body:** None *(tabs: `pending`, `approved`, `changes_requested`, `rejected`, `completed`, `all`)*
+* **Expected (`200 OK`):** Paginated requests + `counts` per tab.
+
+---
+
+### 44. Get Approval Request Details
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/renewal-requests/<REQUEST_ID>`
+* **Body:** None
+* **Expected (`200 OK`):** Original vs. requested terms, `costDifference`, comments, and status.
+
+---
+
+### 45. Request Changes (`Admin` or `Finance`)
+* **Method:** `POST`
+* **URL:** `http://localhost:5000/api/v1/renewal-requests/<REQUEST_ID>/request-changes`
+* **Headers:** `Content-Type: application/json`
+* **Body (`raw` → `JSON`):**
+```json
+{
+  "comment": "Please attach updated vendor quote notes before approval."
+}
+```
+* **Expected (`200 OK`):** Sets status to `changes_requested` and notifies requester.
+
+---
+
+### 46. Resubmit Request After Changes
+* **Method:** `PATCH`
+* **URL:** `http://localhost:5000/api/v1/renewal-requests/<REQUEST_ID>/resubmit`
+* **Headers:** `Content-Type: application/json`
+* **Body (`raw` → `JSON`):**
+```json
+{
+  "decision": "renew",
+  "proposedAmount": 68000,
+  "proposedTermMonths": 12,
+  "proposedBillingFrequency": "monthly",
+  "reason": "Updated quote with 3% discount",
+  "notes": "Quote verified with sales rep"
+}
+```
+* **Expected (`200 OK`):** Transitions back to `pending`.
+
+---
+
+### 47. Approve Request (`Admin` or `Finance`)
+* **Method:** `POST`
+* **URL:** `http://localhost:5000/api/v1/renewal-requests/<REQUEST_ID>/approve`
+* **Headers:** `Content-Type: application/json`
+* **Body (`raw` → `JSON`):**
+```json
+{
+  "comment": "Approved for next 12 months."
+}
+```
+* **Expected (`200 OK`):** Sets status to `approved` (contract terms remain unchanged until **#49 Complete**).
+
+---
+
+### 48. Reject Request (`Admin` or `Finance` — alternative to Approve)
+* **Method:** `POST`
+* **URL:** `http://localhost:5000/api/v1/renewal-requests/<REQUEST_ID>/reject`
+* **Headers:** `Content-Type: application/json`
+* **Body (`raw` → `JSON`):**
+```json
+{
+  "reason": "Budget not approved for this renewal."
+}
+```
+* **Expected (`200 OK`):** Sets status to `rejected` (rejected requests cannot be completed).
+
+---
+
+### 49. Complete & Apply Approved Request to Contract (`Admin` or `Finance`)
+* **Method:** `POST`
+* **URL:** `http://localhost:5000/api/v1/renewal-requests/<REQUEST_ID>/complete`
+* **Body:** None
+* **Expected (`200 OK`):** Applies approved renewal or cancellation to the `Contract`, increments `version`, and creates `ContractVersion` + `AuditLog`.
+
+---
+
+### 50. Trigger Reminder Worker Cycle Now (`Admin` only)
+* **Method:** `POST`
+* **URL:** `http://localhost:5000/api/v1/reminders/run`
+* **Body:** None
+* **Expected (`200 OK`):** Schedules & sends due deduplicated reminders (`scheduledCount`, `processedCount`, `sentCount`, `failedCount`).
+
+---
+
+### 51. List Reminder Jobs Log (`Admin` or `Finance`)
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/reminders/jobs`
+* **Body:** None
+* **Expected (`200 OK`):** Lists `ReminderJob` records (`pending`, `sent`, `failed`, `dedupeKey`).
+
+---
+
+### 52. List In-App Notifications
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/notifications?category=all&unreadOnly=false`
+* **Body:** None
+* **Expected (`200 OK`):** Returns `items`, `unreadCount`, and `pagination`. Copy `data.items[0].id` as `<NOTIFICATION_ID>`.
+
+---
+
+### 53. Mark One Notification Read
+* **Method:** `PATCH`
+* **URL:** `http://localhost:5000/api/v1/notifications/<NOTIFICATION_ID>/read`
+* **Body:** None
+* **Expected (`200 OK`):** Sets `readAt`.
+
+---
+
+### 54. Mark All Notifications Read
+* **Method:** `POST`
+* **URL:** `http://localhost:5000/api/v1/notifications/read-all`
+* **Body:** None
+* **Expected (`200 OK`):** Marks all unread notifications read.
+
+---
+
+### 55. Delete Notification from Inbox
+* **Method:** `DELETE`
+* **URL:** `http://localhost:5000/api/v1/notifications/<NOTIFICATION_ID>`
+* **Body:** None
+* **Expected (`200 OK`):** Removes notification from inbox.
+
+
+---
+
+## Phase 5 — Analytics, Team Invitations, Settings, Profile & Audit Logs
+
+### 56. Spend Analytics Breakdown
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/analytics/spend` *(optional: `?startDate=2026-01-01&endDate=2027-12-31&departmentId=...&vendorId=...&category=...`)*
+* **Expected (`200 OK`):** `totals`, `byCategory`, `byVendor`, `byDepartment`.
+
+---
+
+### 57. Renewal Forecast Analytics (12 Months & Risk)
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/analytics/renewals`
+* **Expected (`200 OK`):** `byRiskLevel`, `forecast12Months`, and filtered `items`.
+
+---
+
+### 58. Export Filtered Analytics CSV
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/analytics/export`
+* **Expected (`200 OK`):** `text/csv` of filtered contracts.
+
+---
+
+### 59. List Workspace Members & Pending Invitations
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/members`
+* **Expected (`200 OK`):** `members`, `invitations` (for Admins), `departments`. Copy `data.members[0].id` as `<MEMBER_ID>`.
+
+---
+
+### 60. Invite Team Member (`Admin` only)
+* **Method:** `POST`
+* **URL:** `http://localhost:5000/api/v1/invitations`
+* **Headers:** `Content-Type: application/json`
+* **Body (`raw` → `JSON`):**
+```json
+{
+  "email": "finance.teammate@acme.com",
+  "role": "Finance"
+}
+```
+* **Expected (`201 Created`):** Returns `invitation` + `acceptUrl` (with `?token=...`).
+
+---
+
+### 61. Preview & Accept Invitation (Public)
+* **Preview:** `GET http://localhost:5000/api/v1/invitations/preview?token=<INVITE_TOKEN>`
+* **Accept:** `POST http://localhost:5000/api/v1/invitations/accept`
+```json
+{
+  "token": "<INVITE_TOKEN>",
+  "name": "Priya Finance",
+  "password": "Password123!"
+}
+```
+* **Expected (`200 OK`):** Creates `Membership`, marks invite accepted, and sets `renewflow_token` cookie.
+
+---
+
+### 62. Update Member Role / Department / Status (`Admin` only)
+* **Method:** `PATCH`
+* **URL:** `http://localhost:5000/api/v1/members/<MEMBER_ID>`
+* **Headers:** `Content-Type: application/json`
+* **Body (`raw` → `JSON`):**
+```json
+{
+  "role": "Finance",
+  "status": "active"
+}
+```
+* **Expected (`200 OK`):** Updates membership (`400` if attempting to demote/suspend the only active Admin).
+
+---
+
+### 63. Switch Active Workspace
+* **Method:** `POST`
+* **URL:** `http://localhost:5000/api/v1/auth/switch-organization`
+* **Headers:** `Content-Type: application/json`
+* **Body (`raw` → `JSON`):**
+```json
+{
+  "organizationId": "<ORGANIZATION_ID>"
+}
+```
+* **Expected (`200 OK`):** Re-issues `renewflow_token` cookie scoped to the selected workspace.
+
+---
+
+### 64. Update My Profile & Change Password
+* **Profile:** `PATCH http://localhost:5000/api/v1/me/profile`
+```json
+{
+  "name": "Maya Patel",
+  "jobTitle": "VP of Procurement",
+  "phone": "+1 555-0190"
+}
+```
+* **Change Password:** `POST http://localhost:5000/api/v1/me/change-password`
+```json
+{
+  "currentPassword": "Password123!",
+  "newPassword": "NewPassword123!",
+  "confirmPassword": "NewPassword123!"
+}
+```
+
+---
+
+### 65. Query Organization Audit Logs (`Admin` or `Finance`)
+* **Method:** `GET`
+* **URL:** `http://localhost:5000/api/v1/audit-logs?page=1&limit=20`
+* **Expected (`200 OK`):** Paginated audit trail for the active organization.
