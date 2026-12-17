@@ -14,6 +14,13 @@ export function updateCurrentOrganization(payload) {
   });
 }
 
+export function testWorkspaceWebhook({ channel, webhookUrl }) {
+  return apiRequest("/organizations/current/test-webhook", {
+    method: "POST",
+    body: { channel, webhookUrl },
+  });
+}
+
 export function listDepartments({ status = "active", search = "" } = {}) {
   const params = new URLSearchParams();
   if (status) params.set("status", status);

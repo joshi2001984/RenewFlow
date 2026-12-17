@@ -1,5 +1,6 @@
 const Notification = require("../models/Notification");
 const AppError = require("../utils/AppError");
+const { pushNotificationEvent } = require("../utils/notificationStream");
 
 function formatNotification(doc) {
   return {
@@ -42,7 +43,14 @@ async function createNotification({
       deepLink,
       ...(dedupeKey ? { dedupeKey } : {}),
     });
-    return formatNotification(doc);
+    const formatted = formatNotification(doc);
+    pushNotificationEvent({
+      organizationId,
+      userId,
+      event: "notification:new",
+      payload: { notification: formatted },
+    });
+    return formatted;
   } catch (err) {
     if (err.code === 11000 && dedupeKey) {
       return null;
@@ -89,7 +97,14 @@ async function markNotificationRead({ organizationId, userId, notificationId }) 
   if (!doc) {
     throw new AppError("Notification not found", 404);
   }
-  return formatNotification(doc);
+  const formatted = formatNotification(doc);
+  pushNotificationEvent({
+    organizationId,
+    userId,
+    event: "notification:sync",
+    payload: { action: "read", notificationId: doc._id },
+  });
+  return formatted;
 }
 
 async function markAllNotificationsRead({ organizationId, userId }) {
@@ -97,6 +112,12 @@ async function markAllNotificationsRead({ organizationId, userId }) {
     { organizationId, userId, readAt: null },
     { $set: { readAt: new Date() } }
   );
+  pushNotificationEvent({
+    organizationId,
+    userId,
+    event: "notification:sync",
+    payload: { action: "read_all" },
+  });
   return { modifiedCount: result.modifiedCount };
 }
 
@@ -110,6 +131,12 @@ async function deleteNotification({ organizationId, userId, notificationId }) {
   if (result.deletedCount === 0) {
     throw new AppError("Notification not found", 404);
   }
+  pushNotificationEvent({
+    organizationId,
+    userId,
+    event: "notification:sync",
+    payload: { action: "deleted", notificationId },
+  });
 }
 
 module.exports = {

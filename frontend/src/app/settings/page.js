@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import AppShell from "@/components/layout/AppShell";
+import Select from "@/components/ui/Select";
 import { formatAuditAction, formatDateTime } from "@/lib/formatters";
 import {
   archiveDepartment,
   createDepartment,
   listDepartments,
+  testWorkspaceWebhook,
   updateCurrentOrganization,
   updateDepartment,
 } from "@/lib/organizationApi";
@@ -35,6 +37,8 @@ function SettingsBody({ session, reloadSession }) {
     timezone: session.organization?.timezone || "UTC",
     reminderDaysText: (session.organization?.settings?.reminderDays || [90, 60, 30]).join(", "),
     urgentNoticeDays: String(session.organization?.settings?.urgentNoticeDays ?? 7),
+    slackWebhookUrl: session.organization?.settings?.slackWebhookUrl || "",
+    teamsWebhookUrl: session.organization?.settings?.teamsWebhookUrl || "",
   });
 
   const [departments, setDepartments] = useState([]);
@@ -42,6 +46,7 @@ function SettingsBody({ session, reloadSession }) {
   const [auditData, setAuditData] = useState({ items: [], pagination: { page: 1, totalPages: 1 } });
   const [auditEntityFilter, setAuditEntityFilter] = useState("");
   const [saving, setSaving] = useState(false);
+  const [testingChannel, setTestingChannel] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
   const [error, setError] = useState("");
 
@@ -97,6 +102,8 @@ function SettingsBody({ session, reloadSession }) {
         settings: {
           reminderDays: parsedDays,
           urgentNoticeDays: Math.max(1, Math.min(90, Number(orgForm.urgentNoticeDays) || 7)),
+          slackWebhookUrl: orgForm.slackWebhookUrl.trim(),
+          teamsWebhookUrl: orgForm.teamsWebhookUrl.trim(),
         },
       });
       setStatusMsg("Workspace settings saved.");
@@ -105,6 +112,24 @@ function SettingsBody({ session, reloadSession }) {
       setError(err.message || "Unable to save settings");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleTestWebhook(channel) {
+    setError("");
+    setStatusMsg("");
+    setTestingChannel(channel);
+    try {
+      const webhookUrl =
+        channel === "slack" ? orgForm.slackWebhookUrl.trim() : orgForm.teamsWebhookUrl.trim();
+      await testWorkspaceWebhook({ channel, webhookUrl });
+      setStatusMsg(
+        `Test ${channel === "slack" ? "Slack" : "Microsoft Teams"} alert delivered!`
+      );
+    } catch (err) {
+      setError(err.message || "Webhook test failed");
+    } finally {
+      setTestingChannel("");
     }
   }
 
@@ -206,18 +231,18 @@ function SettingsBody({ session, reloadSession }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-200">Company size</label>
-                  <select
+                  <Select
                     disabled={!isAdmin}
                     value={orgForm.size}
                     onChange={(e) => setOrgForm((p) => ({ ...p, size: e.target.value }))}
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
+                    className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
                   >
                     {["1-10", "11-50", "51-200", "201-500", "500+"].map((s) => (
                       <option key={s} value={s}>
                         {s}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
             </>
@@ -227,26 +252,26 @@ function SettingsBody({ session, reloadSession }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-sm font-medium text-slate-200">Default currency</label>
-                <select
+                <Select
                   disabled={!isAdmin}
                   value={orgForm.currency}
                   onChange={(e) => setOrgForm((p) => ({ ...p, currency: e.target.value }))}
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
+                  className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
                 >
                   {["USD", "INR", "EUR", "GBP", "CAD", "AUD", "SGD"].map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-200">Workspace timezone</label>
-                <select
+                <Select
                   disabled={!isAdmin}
                   value={orgForm.timezone}
                   onChange={(e) => setOrgForm((p) => ({ ...p, timezone: e.target.value }))}
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
+                  className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
                 >
                   {[
                     "UTC",
@@ -261,43 +286,114 @@ function SettingsBody({ session, reloadSession }) {
                       {z}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
           )}
 
           {tab === "reminders" && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-sm font-medium text-slate-200">
-                  Renewal reminder days (comma-separated)
-                </label>
-                <input
-                  type="text"
-                  disabled={!isAdmin}
-                  value={orgForm.reminderDaysText}
-                  onChange={(e) =>
-                    setOrgForm((p) => ({ ...p, reminderDaysText: e.target.value }))
-                  }
-                  placeholder="90, 60, 30"
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
-                />
+            <div className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-medium text-slate-200">
+                    Renewal reminder days (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    disabled={!isAdmin}
+                    value={orgForm.reminderDaysText}
+                    onChange={(e) =>
+                      setOrgForm((p) => ({ ...p, reminderDaysText: e.target.value }))
+                    }
+                    placeholder="90, 60, 30"
+                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-200">
+                    Urgent notice reminder (days before cancellation deadline)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="90"
+                    disabled={!isAdmin}
+                    value={orgForm.urgentNoticeDays}
+                    onChange={(e) =>
+                      setOrgForm((p) => ({ ...p, urgentNoticeDays: e.target.value }))
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-200">
-                  Urgent notice reminder (days before cancellation deadline)
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="90"
-                  disabled={!isAdmin}
-                  value={orgForm.urgentNoticeDays}
-                  onChange={(e) =>
-                    setOrgForm((p) => ({ ...p, urgentNoticeDays: e.target.value }))
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
-                />
+
+              <div className="border-t border-slate-800 pt-5 space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-white">
+                    Slack &amp; Microsoft Teams Webhook Alerts
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    Forward renewal deadlines, approval updates, and Admin security alerts directly to team channels.
+                  </p>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-300">
+                      Slack Incoming Webhook URL
+                    </label>
+                    <div className="mt-1.5 flex gap-2">
+                      <input
+                        type="url"
+                        disabled={!isAdmin}
+                        value={orgForm.slackWebhookUrl}
+                        onChange={(e) =>
+                          setOrgForm((p) => ({ ...p, slackWebhookUrl: e.target.value }))
+                        }
+                        placeholder="https://hooks.slack.com/services/..."
+                        className="flex-1 min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 disabled:opacity-60"
+                      />
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          disabled={testingChannel === "slack" || !orgForm.slackWebhookUrl.trim()}
+                          onClick={() => handleTestWebhook("slack")}
+                          className="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400 disabled:opacity-40"
+                        >
+                          {testingChannel === "slack" ? "Sending..." : "Test"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-slate-300">
+                      Microsoft Teams Incoming Webhook URL
+                    </label>
+                    <div className="mt-1.5 flex gap-2">
+                      <input
+                        type="url"
+                        disabled={!isAdmin}
+                        value={orgForm.teamsWebhookUrl}
+                        onChange={(e) =>
+                          setOrgForm((p) => ({ ...p, teamsWebhookUrl: e.target.value }))
+                        }
+                        placeholder="https://outlook.office.com/webhook/..."
+                        className="flex-1 min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 disabled:opacity-60"
+                      />
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          disabled={testingChannel === "teams" || !orgForm.teamsWebhookUrl.trim()}
+                          onClick={() => handleTestWebhook("teams")}
+                          className="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400 disabled:opacity-40"
+                        >
+                          {testingChannel === "teams" ? "Sending..." : "Test"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -370,16 +466,16 @@ function SettingsBody({ session, reloadSession }) {
             <>
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-base font-semibold text-white">Organization Audit Trail</h2>
-                <select
+                <Select
                   value={auditEntityFilter}
                   onChange={(e) => setAuditEntityFilter(e.target.value)}
-                  className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                  className="w-44 px-3 py-1.5 text-xs"
                 >
                   <option value="">All Entities</option>
                   <option value="contract">Contracts</option>
                   <option value="membership">Team Members</option>
                   <option value="invitation">Invitations</option>
-                </select>
+                </Select>
               </div>
               {auditData.items.length === 0 ? (
                 <p className="text-sm text-slate-400">No audit records match your filter.</p>

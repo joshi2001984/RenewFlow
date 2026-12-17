@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/layout/AppShell";
+import Select from "@/components/ui/Select";
 import {
   downloadAnalyticsCsv,
   getRenewalAnalytics,
@@ -186,12 +187,12 @@ export default function AnalyticsPage() {
           </div>
           <div>
             <label className="block text-[11px] text-slate-400 mb-1">Department</label>
-            <select
+            <Select
               value={filters.departmentId}
               onChange={(e) =>
                 setFilters((p) => ({ ...p, departmentId: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+              className="w-full px-3 py-1.5 text-xs"
             >
               <option value="">All Departments</option>
               {meta.departments.map((d) => (
@@ -199,14 +200,14 @@ export default function AnalyticsPage() {
                   {d.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block text-[11px] text-slate-400 mb-1">Vendor</label>
-            <select
+            <Select
               value={filters.vendorId}
               onChange={(e) => setFilters((p) => ({ ...p, vendorId: e.target.value }))}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+              className="w-full px-3 py-1.5 text-xs"
             >
               <option value="">All Vendors</option>
               {meta.vendors.map((v) => (
@@ -214,7 +215,7 @@ export default function AnalyticsPage() {
                   {v.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block text-[11px] text-slate-400 mb-1">Category</label>
@@ -231,6 +232,24 @@ export default function AnalyticsPage() {
         {error && (
           <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
             {error}
+          </div>
+        )}
+
+        {spendData?.currencyNormalization?.hasMixedCurrencies && (
+          <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-3 text-xs text-indigo-200 space-y-1.5">
+            <p>
+              Totals and charts are normalized into your workspace currency (<strong>{currency}</strong>) across{" "}
+              <strong>{spendData.currencyNormalization.sourceCurrencies.join(", ")}</strong> contracts.
+            </p>
+            <div className="flex flex-wrap gap-3 text-[11px] text-slate-300">
+              {spendData.currencyNormalization.byCurrency.map((item) => (
+                <span key={item.currency} className="rounded-md bg-slate-950/60 px-2 py-1 border border-slate-800">
+                  {item.currency} ({item.contractsCount}):{" "}
+                  <strong>{formatMoney(item.recurringAnnualSpend, item.currency)}</strong>/yr{" "}
+                  &rarr; {formatMoney(item.normalizedAnnualSpend, currency)}
+                </span>
+              ))}
+            </div>
           </div>
         )}
 

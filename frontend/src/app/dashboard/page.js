@@ -132,6 +132,18 @@ export default function DashboardPage() {
           </div>
         )}
 
+        {summary?.currencyNormalization?.hasMixedCurrencies && (
+          <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-xs text-indigo-200 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Spend totals are normalized to <strong>{currency}</strong> using baseline FX rates across contracts in{" "}
+              <strong>{summary.currencyNormalization.sourceCurrencies.join(", ")}</strong>.
+            </span>
+            <Link href="/analytics" className="font-semibold text-indigo-300 hover:underline">
+              View breakdown &rarr;
+            </Link>
+          </div>
+        )}
+
         {/* Clickable KPI Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Link

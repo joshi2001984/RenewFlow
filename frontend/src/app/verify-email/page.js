@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import OtpCountdownBanner from "@/components/shared/OtpCountdownBanner";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 import { resendVerificationOtp, verifyRegistrationEmail } from "@/lib/authApi";
 import { useOtpCountdown } from "@/lib/useOtpCountdown";
 
@@ -198,7 +199,10 @@ function VerifyEmailForm() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12">
+    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12">
+      <div className="fixed top-4 right-4 z-30">
+        <ThemeToggle />
+      </div>
       <Suspense fallback={<div className="text-sm text-slate-400">Loading...</div>}>
         <VerifyEmailForm />
       </Suspense>

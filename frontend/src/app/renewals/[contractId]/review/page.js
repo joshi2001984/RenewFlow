@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import AppShell from "@/components/layout/AppShell";
+import Select from "@/components/ui/Select";
 import { getContractById } from "@/lib/contractApi";
 import { formatDate, formatMoney, riskBadgeClasses, toDateInputValue } from "@/lib/formatters";
 import {
@@ -266,17 +267,17 @@ function ReviewFormBody({ session, contract, existingRequest }) {
               <label htmlFor="proposedBillingFrequency" className="block text-sm font-medium text-slate-200">
                 Billing frequency
               </label>
-              <select
+              <Select
                 id="proposedBillingFrequency"
                 value={proposedBillingFrequency}
                 onChange={(e) => setProposedBillingFrequency(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 <option value="monthly">monthly</option>
                 <option value="quarterly">quarterly</option>
                 <option value="yearly">yearly</option>
                 <option value="one_time">one_time</option>
-              </select>
+              </Select>
             </div>
           </div>
         ) : (

@@ -12,6 +12,7 @@ const {
 } = require("../utils/emailTemplates");
 const { createNotification } = require("./notificationService");
 const { recordAuditLog } = require("./auditService");
+const { sendWorkspaceWebhooks } = require("./webhookService");
 const User = require("../models/User");
 const Organization = require("../models/Organization");
 const Membership = require("../models/Membership");
@@ -471,6 +472,17 @@ async function notifyWorkspaceAdminsOfMemberPasswordReset({ user, eventType }) {
           ? "completed a self-service password reset"
           : "submitted a Forgot Password (OTP) request"
       }. Review in Team if this was unexpected.`;
+
+      jobs.push(
+        sendWorkspaceWebhooks({
+          organizationId: org._id,
+          organizationName: org.name,
+          title,
+          message,
+          severity: "critical",
+          deepLink: "/team",
+        })
+      );
 
       for (const adminMembership of adminMemberships) {
         const adminUser = adminMembership.userId;

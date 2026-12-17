@@ -15,6 +15,7 @@ const {
 } = require("../utils/contractLogic");
 const { recordAuditLog } = require("./auditService");
 const { createNotification } = require("./notificationService");
+const { sendWorkspaceWebhooks } = require("./webhookService");
 
 function formatRequest(doc) {
   const contract = doc.contractId && doc.contractId.title ? doc.contractId : null;
@@ -109,8 +110,8 @@ async function notifyApprovers({ organizationId, request, contractTitle, request
   const others = approvers.filter((m) => String(m.userId) !== String(requesterId));
   const targets = others.length > 0 ? others : approvers;
 
-  await Promise.all(
-    targets.map((m) =>
+  await Promise.all([
+    ...targets.map((m) =>
       createNotification({
         organizationId,
         userId: m.userId,
@@ -122,8 +123,15 @@ async function notifyApprovers({ organizationId, request, contractTitle, request
         relatedId: request._id,
         deepLink: `/approvals?requestId=${request._id}`,
       })
-    )
-  );
+    ),
+    sendWorkspaceWebhooks({
+      organizationId,
+      title: `Approval Requested: ${contractTitle}`,
+      message: `A ${request.decision} request was submitted and is waiting for Finance/Admin review.`,
+      severity: "info",
+      deepLink: `/approvals?requestId=${request._id}`,
+    }),
+  ]);
 }
 
 async function listRenewals({ organizationId, query }) {
@@ -424,6 +432,13 @@ async function approveRequest({ organizationId, requestId, actorId, comment = ""
       relatedId: doc._id,
       deepLink: `/approvals?requestId=${doc._id}`,
     }),
+    sendWorkspaceWebhooks({
+      organizationId,
+      title: `Renewal Request Approved: ${contract?.title || "Contract"}`,
+      message: `A ${doc.decision} request was approved.`,
+      severity: "success",
+      deepLink: `/approvals?requestId=${doc._id}`,
+    }),
   ]);
 
   const populated = await populateRequest(RenewalRequest.findById(doc._id));
@@ -471,6 +486,13 @@ async function rejectRequest({ organizationId, requestId, actorId, reason }) {
       message: `Reason: ${doc.decisionComment}`,
       relatedType: "renewal_request",
       relatedId: doc._id,
+      deepLink: `/approvals?requestId=${doc._id}`,
+    }),
+    sendWorkspaceWebhooks({
+      organizationId,
+      title: `Renewal Request Rejected: ${contract?.title || "Contract"}`,
+      message: `Reason: ${doc.decisionComment}`,
+      severity: "warning",
       deepLink: `/approvals?requestId=${doc._id}`,
     }),
   ]);

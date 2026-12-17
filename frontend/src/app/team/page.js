@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AppShell from "@/components/layout/AppShell";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
+import Select from "@/components/ui/Select";
 import { formatDate } from "@/lib/formatters";
 import {
   createInvitation,
@@ -198,23 +199,23 @@ export default function TeamPage() {
                 placeholder="teammate@company.com"
                 className="sm:col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500"
               />
-              <select
+              <Select
                 value={inviteForm.role}
                 onChange={(e) =>
                   setInviteForm((p) => ({ ...p, role: e.target.value }))
                 }
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="px-3 py-2 text-sm"
               >
                 <option value="Employee">Employee</option>
                 <option value="Finance">Finance</option>
                 <option value="Admin">Admin</option>
-              </select>
-              <select
+              </Select>
+              <Select
                 value={inviteForm.departmentId}
                 onChange={(e) =>
                   setInviteForm((p) => ({ ...p, departmentId: e.target.value }))
                 }
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="px-3 py-2 text-sm"
               >
                 <option value="">No department</option>
                 {data.departments.map((d) => (
@@ -222,7 +223,7 @@ export default function TeamPage() {
                     {d.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="flex justify-end">
               <button
@@ -266,31 +267,31 @@ export default function TeamPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         {isAdmin ? (
-                          <select
+                          <Select
                             value={m.role}
                             onChange={(e) =>
                               handleUpdateMember(m.id, { role: e.target.value })
                             }
-                            className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
+                            className="w-40 px-3 py-1.5 text-xs"
                           >
                             <option value="Admin">Admin</option>
                             <option value="Finance">Finance</option>
                             <option value="Employee">Employee</option>
-                          </select>
+                          </Select>
                         ) : (
                           <span className="text-xs text-indigo-300">{m.role}</span>
                         )}
                       </td>
                       <td className="px-4 py-3.5">
                         {isAdmin ? (
-                          <select
+                          <Select
                             value={m.departmentId || ""}
                             onChange={(e) =>
                               handleUpdateMember(m.id, {
                                 departmentId: e.target.value || null,
                               })
                             }
-                            className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
+                            className="w-40 px-3 py-1.5 text-xs"
                           >
                             <option value="">Unassigned</option>
                             {data.departments.map((d) => (
@@ -298,7 +299,7 @@ export default function TeamPage() {
                                 {d.name}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         ) : (
                           <span className="text-xs text-slate-300">
                             {m.departmentName || "—"}

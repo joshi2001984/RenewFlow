@@ -69,6 +69,7 @@ export default function NotificationsPage() {
     try {
       await markNotificationRead(id);
       setRefreshToken((t) => t + 1);
+      window.dispatchEvent(new Event("renewflow:notifications-updated"));
     } catch (err) {
       setError(err.message || "Unable to mark notification read");
     }
@@ -78,6 +79,7 @@ export default function NotificationsPage() {
     try {
       await markAllNotificationsRead();
       setRefreshToken((t) => t + 1);
+      window.dispatchEvent(new Event("renewflow:notifications-updated"));
     } catch (err) {
       setError(err.message || "Unable to mark all read");
     }
@@ -87,6 +89,7 @@ export default function NotificationsPage() {
     try {
       await deleteNotification(id);
       setRefreshToken((t) => t + 1);
+      window.dispatchEvent(new Event("renewflow:notifications-updated"));
     } catch (err) {
       setError(err.message || "Unable to delete notification");
     }
@@ -103,6 +106,7 @@ export default function NotificationsPage() {
         `Reminder check complete: ${d.scheduledCount} queued, ${d.sentCount} sent, ${d.failedCount} failed.`
       );
       setRefreshToken((t) => t + 1);
+      window.dispatchEvent(new Event("renewflow:notifications-updated"));
       if (showJobs) {
         const jobRes = await listReminderJobs();
         setJobs(jobRes.data?.items || []);

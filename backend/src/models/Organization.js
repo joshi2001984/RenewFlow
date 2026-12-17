@@ -43,6 +43,16 @@ const organizationSchema = new mongoose.Schema(
         type: Number,
         default: 7,
       },
+      slackWebhookUrl: {
+        type: String,
+        trim: true,
+        default: "",
+      },
+      teamsWebhookUrl: {
+        type: String,
+        trim: true,
+        default: "",
+      },
     },
   },
   { timestamps: true }

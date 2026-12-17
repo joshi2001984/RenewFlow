@@ -7,6 +7,7 @@ import AppShell from "@/components/layout/AppShell";
 import ImportContractsModal from "@/components/features/ImportContractsModal";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
+import Select from "@/components/ui/Select";
 import { useAuthSession } from "@/lib/useAuthSession";
 import {
   archiveContract,
@@ -271,12 +272,12 @@ function ContractsContent() {
             placeholder="Search contract or vendor..."
             className="sm:col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
           />
-          <select
+          <Select
             value={query.status}
             onChange={(e) =>
               setQuery((p) => ({ ...p, status: e.target.value, page: 1 }))
             }
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="px-3 py-2 text-sm"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -284,13 +285,13 @@ function ContractsContent() {
             <option value="pending_renewal">Pending Renewal</option>
             <option value="cancelled">Cancelled</option>
             <option value="archived">Archived</option>
-          </select>
-          <select
+          </Select>
+          <Select
             value={query.category}
             onChange={(e) =>
               setQuery((p) => ({ ...p, category: e.target.value, page: 1 }))
             }
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="px-3 py-2 text-sm"
           >
             <option value="">All Categories</option>
             {data.categories.map((c) => (
@@ -298,31 +299,31 @@ function ContractsContent() {
                 {c}
               </option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             value={query.riskLevel}
             onChange={(e) =>
               setQuery((p) => ({ ...p, riskLevel: e.target.value, page: 1 }))
             }
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="px-3 py-2 text-sm"
           >
             <option value="">All Risk Levels</option>
             <option value="high">High Risk</option>
             <option value="medium">Medium Risk</option>
             <option value="low">Low Risk</option>
-          </select>
-          <select
+          </Select>
+          <Select
             value={query.renewalWindowDays}
             onChange={(e) =>
               setQuery((p) => ({ ...p, renewalWindowDays: e.target.value, page: 1 }))
             }
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="px-3 py-2 text-sm"
           >
             <option value="">Any Renewal Date</option>
             <option value="30">Next 30 Days</option>
             <option value="60">Next 60 Days</option>
             <option value="90">Next 90 Days</option>
-          </select>
+          </Select>
         </div>
 
         {/* Bulk actions bar */}
@@ -331,23 +332,23 @@ function ContractsContent() {
             <span className="font-medium text-indigo-200">
               {selectedIds.length} selected
             </span>
-            <select
+            <Select
               value={bulkAction}
               onChange={(e) => {
                 setBulkAction(e.target.value);
                 setBulkTargetId("");
               }}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+              className="w-44 px-3 py-1.5 text-xs"
             >
               <option value="archive">Archive selected</option>
               <option value="assign_owner">Assign owner</option>
               <option value="change_department">Change department</option>
-            </select>
+            </Select>
             {bulkAction === "assign_owner" && (
-              <select
+              <Select
                 value={bulkTargetId}
                 onChange={(e) => setBulkTargetId(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                className="w-44 px-3 py-1.5 text-xs"
               >
                 <option value="">Unassigned</option>
                 {meta.members.map((m) => (
@@ -355,13 +356,13 @@ function ContractsContent() {
                     {m.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
             {bulkAction === "change_department" && (
-              <select
+              <Select
                 value={bulkTargetId}
                 onChange={(e) => setBulkTargetId(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                className="w-44 px-3 py-1.5 text-xs"
               >
                 <option value="">Unassigned</option>
                 {meta.departments.map((d) => (
@@ -369,7 +370,7 @@ function ContractsContent() {
                     {d.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
             <button
               type="button"
@@ -569,17 +570,17 @@ function ContractsContent() {
                 <span>
                   Total: <strong className="text-slate-200">{data.pagination.total}</strong>
                 </span>
-                <select
+                <Select
                   value={query.limit}
                   onChange={(e) =>
                     setQuery((p) => ({ ...p, limit: Number(e.target.value), page: 1 }))
                   }
-                  className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-200"
+                  className="w-32 px-3 py-1.5 text-xs text-slate-200"
                 >
                   <option value={10}>10 / page</option>
                   <option value={25}>25 / page</option>
                   <option value={50}>50 / page</option>
-                </select>
+                </Select>
               </div>
               <div className="flex items-center gap-2">
                 <button

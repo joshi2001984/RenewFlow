@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PasswordInput from "@/components/ui/PasswordInput";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 import { registerAccount } from "@/lib/authApi";
 
 export default function RegisterPage() {
@@ -82,7 +83,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12">
+    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12">
+      <div className="fixed top-4 right-4 z-30">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-8 shadow-xl">
         <div className="mb-6">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-400">

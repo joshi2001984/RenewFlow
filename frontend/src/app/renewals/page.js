@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/layout/AppShell";
 import EmptyState from "@/components/shared/EmptyState";
+import Select from "@/components/ui/Select";
 import {
   formatDate,
   formatMoney,
@@ -173,37 +174,37 @@ export default function RenewalsPage() {
             placeholder="Search contract or vendor..."
             className="rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
           />
-          <select
+          <Select
             value={query.windowDays}
             onChange={(e) =>
               setQuery((p) => ({ ...p, windowDays: e.target.value }))
             }
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="px-3 py-2 text-sm"
           >
             <option value="">All Upcoming Windows</option>
             <option value="30">Next 30 Days</option>
             <option value="60">Next 60 Days</option>
             <option value="90">Next 90 Days</option>
             <option value="overdue">Overdue</option>
-          </select>
-          <select
+          </Select>
+          <Select
             value={query.riskLevel}
             onChange={(e) =>
               setQuery((p) => ({ ...p, riskLevel: e.target.value }))
             }
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="px-3 py-2 text-sm"
           >
             <option value="">All Risk Levels ({data.counts.total})</option>
             <option value="high">High Risk ({data.counts.high})</option>
             <option value="medium">Medium Risk ({data.counts.medium})</option>
             <option value="low">Low Risk ({data.counts.low})</option>
-          </select>
-          <select
+          </Select>
+          <Select
             value={query.decisionStatus}
             onChange={(e) =>
               setQuery((p) => ({ ...p, decisionStatus: e.target.value }))
             }
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="px-3 py-2 text-sm"
           >
             <option value="">All Decision Statuses</option>
             <option value="none">Not Reviewed</option>
@@ -212,7 +213,7 @@ export default function RenewalsPage() {
             <option value="approved">Approved</option>
             <option value="changes_requested">Changes Requested</option>
             <option value="rejected">Rejected</option>
-          </select>
+          </Select>
         </div>
 
         {error && (

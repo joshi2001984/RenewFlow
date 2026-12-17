@@ -10,6 +10,10 @@ const router = express.Router();
 router.use(authenticate, resolveOrganization);
 
 router.get(
+  "/stream",
+  notificationController.stream
+);
+router.get(
   "/",
   validate({ query: listNotificationsQuerySchema }),
   notificationController.list

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AppShell from "@/components/layout/AppShell";
+import Select from "@/components/ui/Select";
 import {
   archiveDepartment,
   createDepartment,
@@ -236,19 +237,19 @@ function OnboardingWizard({ session }) {
               <label htmlFor="org-size" className="block text-sm font-medium text-slate-200">
                 Company size
               </label>
-              <select
+              <Select
                 id="org-size"
                 disabled={!isAdmin}
                 value={orgForm.size}
                 onChange={(e) => setOrgForm((p) => ({ ...p, size: e.target.value }))}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60 focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 {COMPANY_SIZES.map((s) => (
                   <option key={s} value={s}>
                     {s} employees
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -257,38 +258,38 @@ function OnboardingWizard({ session }) {
               <label htmlFor="org-currency" className="block text-sm font-medium text-slate-200">
                 Default currency
               </label>
-              <select
+              <Select
                 id="org-currency"
                 disabled={!isAdmin}
                 value={orgForm.currency}
                 onChange={(e) => setOrgForm((p) => ({ ...p, currency: e.target.value }))}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60 focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 {CURRENCIES.map((cur) => (
                   <option key={cur} value={cur}>
                     {cur}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label htmlFor="org-timezone" className="block text-sm font-medium text-slate-200">
                 Workspace timezone
               </label>
-              <select
+              <Select
                 id="org-timezone"
                 disabled={!isAdmin}
                 value={orgForm.timezone}
                 onChange={(e) => setOrgForm((p) => ({ ...p, timezone: e.target.value }))}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60 focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 {TIMEZONES.map((tz) => (
                   <option key={tz} value={tz}>
                     {tz}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 

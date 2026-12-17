@@ -6,6 +6,7 @@ const { sendEmail } = require("../config/email");
 const { MS_PER_DAY } = require("../utils/contractLogic");
 const { buildRenewalReminderEmail } = require("../utils/emailTemplates");
 const { createNotification } = require("./notificationService");
+const { sendWorkspaceWebhooks } = require("./webhookService");
 
 function formatReminderJob(job) {
   return {
@@ -219,6 +220,14 @@ async function processDueReminders({ organizationId = null, now = new Date() } =
         deepLink: `/renewals/${contract._id}/review`,
         dedupeKey: `notif:${job.dedupeKey}`,
       });
+
+      sendWorkspaceWebhooks({
+        organizationId: job.organizationId?._id || job.organizationId,
+        title: `${isUrgent ? "Urgent Notice: " : "Renewal Reminder: "}${contract.title}`,
+        message: `${reminderLabel}. Renewal: ${renewalDateStr} | Notice deadline: ${cancellationDeadlineStr}.`,
+        severity: isUrgent ? "urgent" : "warning",
+        deepLink: `/renewals/${contract._id}/review`,
+      }).catch(() => {});
 
       const emailPayload = buildRenewalReminderEmail({
         recipientName: recipient.name,

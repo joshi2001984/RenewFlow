@@ -44,6 +44,14 @@ async function updateCurrentOrganization({ organizationId, payload }) {
       reminderDays: payload.settings.reminderDays ?? org.settings?.reminderDays ?? [90, 60, 30],
       urgentNoticeDays:
         payload.settings.urgentNoticeDays ?? org.settings?.urgentNoticeDays ?? 7,
+      slackWebhookUrl:
+        payload.settings.slackWebhookUrl !== undefined
+          ? payload.settings.slackWebhookUrl
+          : org.settings?.slackWebhookUrl || "",
+      teamsWebhookUrl:
+        payload.settings.teamsWebhookUrl !== undefined
+          ? payload.settings.teamsWebhookUrl
+          : org.settings?.teamsWebhookUrl || "",
     };
   }
 

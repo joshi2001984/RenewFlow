@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Select from "@/components/ui/Select";
 import { createVendor, updateVendor } from "@/lib/vendorApi";
 
 const SUGGESTED_CATEGORIES = [
@@ -154,19 +155,19 @@ function VendorFormBody({ initialVendor, onSuccess, onClose }) {
               <label htmlFor="vendor-category" className="block text-sm font-medium text-slate-200">
                 Category *
               </label>
-              <select
+              <Select
                 id="vendor-category"
                 name="category"
                 value={form.category}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2 text-sm"
               >
                 {categoryOptions.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>
                 ))}
-              </select>
+              </Select>
               {fieldErrors.category && (
                 <p className="mt-1 text-xs text-rose-400">{fieldErrors.category}</p>
               )}

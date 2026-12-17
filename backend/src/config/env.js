@@ -2,11 +2,38 @@ const dotenv = require("dotenv");
 
 dotenv.config();
 
+const clientUrls = (process.env.CLIENT_URL || "http://localhost:3001")
+  .split(",")
+  .map((s) => s.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+const rawClientUrl = clientUrls[0] || "http://localhost:3001";
+const rawCorsOrigins = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((s) => s.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+const nodeEnv = (process.env.NODE_ENV || "development").trim();
+const defaultDevOrigins =
+  nodeEnv === "development"
+    ? [
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:3001",
+      ]
+    : [];
+
+const allowedOrigins = Array.from(
+  new Set([...clientUrls, ...rawCorsOrigins, ...defaultDevOrigins].filter(Boolean))
+);
+
 const env = {
   port: Number(process.env.PORT) || 5000,
-  nodeEnv: process.env.NODE_ENV || "development",
+  nodeEnv,
   mongodbUri: process.env.MONGODB_URI || "",
-  clientUrl: process.env.CLIENT_URL || "http://localhost:3000",
+  clientUrl: rawClientUrl,
+  allowedOrigins,
   jwtSecret: process.env.JWT_SECRET || "",
   storageProvider: process.env.STORAGE_PROVIDER || "local",
   smtpHost: process.env.SMTP_HOST || "",

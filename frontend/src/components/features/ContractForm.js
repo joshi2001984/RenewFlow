@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
+import Select from "@/components/ui/Select";
 import {
   createContract,
   updateContract,
@@ -276,19 +277,19 @@ export default function ContractForm({
               <label htmlFor="vendorId" className="block text-sm font-medium text-slate-200">
                 Vendor *
               </label>
-              <select
+              <Select
                 id="vendorId"
                 name="vendorId"
                 value={form.vendorId}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 {meta.vendors.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.name}
                   </option>
                 ))}
-              </select>
+              </Select>
               {fieldErrors.vendorId && (
                 <p className="mt-1 text-xs text-rose-400">{fieldErrors.vendorId}</p>
               )}
@@ -298,31 +299,31 @@ export default function ContractForm({
               <label htmlFor="category" className="block text-sm font-medium text-slate-200">
                 Category *
               </label>
-              <select
+              <Select
                 id="category"
                 name="category"
                 value={form.category}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 {categoryOptions.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label htmlFor="departmentId" className="block text-sm font-medium text-slate-200">
                 Department
               </label>
-              <select
+              <Select
                 id="departmentId"
                 name="departmentId"
                 value={form.departmentId}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 <option value="">Unassigned</option>
                 {meta.departments?.map((d) => (
@@ -330,19 +331,19 @@ export default function ContractForm({
                     {d.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label htmlFor="ownerId" className="block text-sm font-medium text-slate-200">
                 Contract owner
               </label>
-              <select
+              <Select
                 id="ownerId"
                 name="ownerId"
                 value={form.ownerId}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 <option value="">Unassigned</option>
                 {meta.members?.map((m) => (
@@ -350,7 +351,7 @@ export default function ContractForm({
                     {m.name} ({m.role})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="sm:col-span-2">
@@ -406,37 +407,37 @@ export default function ContractForm({
               <label htmlFor="currency" className="block text-sm font-medium text-slate-200">
                 Currency
               </label>
-              <select
+              <Select
                 id="currency"
                 name="currency"
                 value={form.currency}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 {["USD", "INR", "EUR", "GBP", "CAD", "AUD", "SGD"].map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label htmlFor="billingFrequency" className="block text-sm font-medium text-slate-200">
                 Billing frequency
               </label>
-              <select
+              <Select
                 id="billingFrequency"
                 name="billingFrequency"
                 value={form.billingFrequency}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
                 <option value="monthly">Monthly (×12)</option>
                 <option value="quarterly">Quarterly (×4)</option>
                 <option value="yearly">Yearly (×1)</option>
                 <option value="one_time">One-time</option>
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -558,19 +559,19 @@ export default function ContractForm({
                 <label htmlFor="status" className="block text-sm font-medium text-slate-200">
                   Contract status
                 </label>
-                <select
+                <Select
                   id="status"
                   name="status"
                   value={form.status}
                   onChange={handleChange}
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
                 >
                   <option value="draft">draft</option>
                   <option value="active">active</option>
                   <option value="pending_renewal">pending_renewal</option>
                   <option value="cancelled">cancelled</option>
                   <option value="archived">archived</option>
-                </select>
+                </Select>
               </div>
               <div>
                 <label htmlFor="reason" className="block text-sm font-medium text-slate-200">

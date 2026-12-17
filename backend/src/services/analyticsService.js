@@ -3,7 +3,42 @@ const Contract = require("../models/Contract");
 const AuditLog = require("../models/AuditLog");
 const Organization = require("../models/Organization");
 const { MS_PER_DAY } = require("../utils/contractLogic");
+const { convertMinorUnits, normalizeCurrencyCode } = require("../utils/currencyUtils");
 const { escapeCsvCell } = require("../utils/queryUtils");
+
+function buildCurrencySummary(targetCurrency, currencyMap) {
+  const entries = Array.from(currencyMap.values()).sort(
+    (a, b) => b.normalizedAnnualSpend - a.normalizedAnnualSpend
+  );
+  const sourceCurrencies = entries.map((e) => e.currency);
+  const hasMixedCurrencies = entries.some((e) => e.currency !== targetCurrency);
+  return {
+    targetCurrency,
+    hasMixedCurrencies,
+    sourceCurrencies,
+    byCurrency: entries,
+  };
+}
+
+function recordCurrencyBucket(currencyMap, { sourceCurrency, targetCurrency, isOneTime, nativeValue, normalizedValue }) {
+  const prev = currencyMap.get(sourceCurrency) || {
+    currency: sourceCurrency,
+    contractsCount: 0,
+    recurringAnnualSpend: 0,
+    oneTimeSpend: 0,
+    normalizedAnnualSpend: 0,
+    normalizedOneTimeSpend: 0,
+  };
+  prev.contractsCount += 1;
+  if (isOneTime) {
+    prev.oneTimeSpend += nativeValue;
+    prev.normalizedOneTimeSpend += normalizedValue;
+  } else {
+    prev.recurringAnnualSpend += nativeValue;
+    prev.normalizedAnnualSpend += normalizedValue;
+  }
+  currencyMap.set(sourceCurrency, prev);
+}
 
 async function getDashboardSummary(organizationId) {
   const now = new Date();
@@ -12,19 +47,17 @@ async function getDashboardSummary(organizationId) {
 
   const [
     org,
-    activeContractsCount,
+    activeContracts,
     draftContractsCount,
     upcomingRenewals30Count,
     highRiskCount,
-    spendAgg,
-    oneTimeAgg,
-    spendByCategoryRaw,
     upcomingRenewalsRaw,
-    renewalsWindowRaw,
     recentActivityRaw,
   ] = await Promise.all([
     Organization.findById(organizationId).select("currency timezone"),
-    Contract.countDocuments({ organizationId, status: { $in: activeStatuses } }),
+    Contract.find({ organizationId, status: { $in: activeStatuses } }).select(
+      "amount annualizedAmount currency billingFrequency category renewalDate"
+    ),
     Contract.countDocuments({ organizationId, status: "draft" }),
     Contract.countDocuments({
       organizationId,
@@ -36,44 +69,6 @@ async function getDashboardSummary(organizationId) {
       status: { $in: activeStatuses },
       riskLevel: "high",
     }),
-    Contract.aggregate([
-      {
-        $match: {
-          organizationId,
-          status: { $in: activeStatuses },
-          billingFrequency: { $ne: "one_time" },
-        },
-      },
-      { $group: { _id: null, total: { $sum: "$annualizedAmount" } } },
-    ]),
-    Contract.aggregate([
-      {
-        $match: {
-          organizationId,
-          status: { $in: activeStatuses },
-          billingFrequency: "one_time",
-        },
-      },
-      { $group: { _id: null, total: { $sum: "$amount" } } },
-    ]),
-    Contract.aggregate([
-      {
-        $match: {
-          organizationId,
-          status: { $in: activeStatuses },
-          billingFrequency: { $ne: "one_time" },
-        },
-      },
-      {
-        $group: {
-          _id: "$category",
-          annualizedAmount: { $sum: "$annualizedAmount" },
-          count: { $sum: 1 },
-        },
-      },
-      { $sort: { annualizedAmount: -1 } },
-      { $limit: 8 },
-    ]),
     Contract.find({
       organizationId,
       status: { $in: activeStatuses },
@@ -82,19 +77,15 @@ async function getDashboardSummary(organizationId) {
       .populate("vendorId", "name")
       .sort({ renewalDate: 1 })
       .limit(6),
-    Contract.find({
-      organizationId,
-      status: { $in: activeStatuses },
-      renewalDate: {
-        $gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
-        $lte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 6, 0, 23, 59, 59)),
-      },
-    }).select("renewalDate annualizedAmount"),
     AuditLog.find({ organizationId })
       .populate("actorId", "name email")
       .sort({ createdAt: -1 })
       .limit(8),
   ]);
+
+  const targetCurrency = normalizeCurrencyCode(org?.currency, "USD");
+  const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const windowEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 6, 0, 23, 59, 59));
 
   // Group renewals across next 6 calendar months (UTC)
   const monthBuckets = [];
@@ -107,33 +98,71 @@ async function getDashboardSummary(organizationId) {
     monthBuckets.push(entry);
     bucketMap.set(key, entry);
   }
-  for (const item of renewalsWindowRaw) {
-    if (!item.renewalDate) continue;
-    const d = new Date(item.renewalDate);
-    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-    const bucket = bucketMap.get(key);
-    if (bucket) {
-      bucket.count += 1;
-      bucket.annualizedAmount += item.annualizedAmount || 0;
+
+  let totalAnnualizedSpend = 0;
+  let oneTimeSpendTotal = 0;
+  const catMap = new Map();
+  const currencyMap = new Map();
+
+  for (const item of activeContracts) {
+    const srcCurrency = normalizeCurrencyCode(item.currency, targetCurrency);
+    const isOneTime = item.billingFrequency === "one_time";
+    const nativeValue = isOneTime ? item.amount || 0 : item.annualizedAmount || 0;
+    const { amount: normalizedValue } = convertMinorUnits(
+      nativeValue,
+      srcCurrency,
+      targetCurrency
+    );
+
+    recordCurrencyBucket(currencyMap, {
+      sourceCurrency: srcCurrency,
+      targetCurrency,
+      isOneTime,
+      nativeValue,
+      normalizedValue,
+    });
+
+    if (isOneTime) {
+      oneTimeSpendTotal += normalizedValue;
+    } else {
+      totalAnnualizedSpend += normalizedValue;
+      const catKey = item.category || "Uncategorized";
+      const prevCat = catMap.get(catKey) || { category: catKey, annualizedAmount: 0, count: 0 };
+      prevCat.annualizedAmount += normalizedValue;
+      prevCat.count += 1;
+      catMap.set(catKey, prevCat);
+    }
+
+    if (item.renewalDate) {
+      const renewalDate = new Date(item.renewalDate);
+      if (renewalDate >= windowStart && renewalDate <= windowEnd) {
+        const key = `${renewalDate.getUTCFullYear()}-${String(renewalDate.getUTCMonth() + 1).padStart(2, "0")}`;
+        const bucket = bucketMap.get(key);
+        if (bucket) {
+          bucket.count += 1;
+          bucket.annualizedAmount += isOneTime ? 0 : normalizedValue;
+        }
+      }
     }
   }
 
+  const spendByCategory = Array.from(catMap.values())
+    .sort((a, b) => b.annualizedAmount - a.annualizedAmount)
+    .slice(0, 8);
+
   return {
-    currency: org?.currency || "USD",
+    currency: targetCurrency,
     timezone: org?.timezone || "UTC",
+    currencyNormalization: buildCurrencySummary(targetCurrency, currencyMap),
     kpis: {
-      activeContractsCount,
+      activeContractsCount: activeContracts.length,
       draftContractsCount,
       upcomingRenewals30Count,
       highRiskCount,
-      totalAnnualizedSpend: spendAgg[0]?.total || 0,
-      oneTimeSpendTotal: oneTimeAgg[0]?.total || 0,
+      totalAnnualizedSpend,
+      oneTimeSpendTotal,
     },
-    spendByCategory: spendByCategoryRaw.map((c) => ({
-      category: c._id || "Uncategorized",
-      annualizedAmount: c.annualizedAmount,
-      count: c.count,
-    })),
+    spendByCategory,
     renewalsByMonth: monthBuckets,
     upcomingRenewals: upcomingRenewalsRaw.map((c) => ({
       id: c._id,
@@ -200,16 +229,34 @@ async function getSpendAnalytics(organizationId, query = {}) {
       .populate("departmentId", "name"),
   ]);
 
+  const targetCurrency = normalizeCurrencyCode(org?.currency, "USD");
   let recurringAnnualSpend = 0;
   let oneTimeSpend = 0;
   const catMap = new Map();
   const vendorMap = new Map();
   const deptMap = new Map();
+  const currencyMap = new Map();
 
   for (const c of contracts) {
+    const srcCurrency = normalizeCurrencyCode(c.currency, targetCurrency);
     const isOneTime = c.billingFrequency === "one_time";
-    const ann = isOneTime ? 0 : c.annualizedAmount || 0;
-    if (isOneTime) oneTimeSpend += c.amount || 0;
+    const nativeValue = isOneTime ? c.amount || 0 : c.annualizedAmount || 0;
+    const { amount: normalizedValue } = convertMinorUnits(
+      nativeValue,
+      srcCurrency,
+      targetCurrency
+    );
+
+    recordCurrencyBucket(currencyMap, {
+      sourceCurrency: srcCurrency,
+      targetCurrency,
+      isOneTime,
+      nativeValue,
+      normalizedValue,
+    });
+
+    const ann = isOneTime ? 0 : normalizedValue;
+    if (isOneTime) oneTimeSpend += normalizedValue;
     else recurringAnnualSpend += ann;
 
     const catKey = c.category || "Uncategorized";
@@ -234,8 +281,9 @@ async function getSpendAnalytics(organizationId, query = {}) {
   }
 
   return {
-    currency: org?.currency || "USD",
+    currency: targetCurrency,
     timezone: org?.timezone || "UTC",
+    currencyNormalization: buildCurrencySummary(targetCurrency, currencyMap),
     totals: {
       contractsCount: contracts.length,
       recurringAnnualSpend,
@@ -262,6 +310,7 @@ async function getRenewalAnalytics(organizationId, query = {}) {
       .sort({ renewalDate: 1 }),
   ]);
 
+  const targetCurrency = normalizeCurrencyCode(org?.currency, "USD");
   const byRiskLevel = {
     high: { count: 0, annualizedAmount: 0 },
     medium: { count: 0, annualizedAmount: 0 },
@@ -280,9 +329,16 @@ async function getRenewalAnalytics(organizationId, query = {}) {
   }
 
   for (const c of contracts) {
+    const srcCurrency = normalizeCurrencyCode(c.currency, targetCurrency);
+    const { amount: normalizedAnnual } = convertMinorUnits(
+      c.annualizedAmount || 0,
+      srcCurrency,
+      targetCurrency
+    );
+
     const r = byRiskLevel[c.riskLevel] || byRiskLevel.low;
     r.count += 1;
-    r.annualizedAmount += c.annualizedAmount || 0;
+    r.annualizedAmount += normalizedAnnual;
 
     if (c.renewalDate) {
       const d = new Date(c.renewalDate);
@@ -290,41 +346,56 @@ async function getRenewalAnalytics(organizationId, query = {}) {
       const bucket = bucketMap.get(key);
       if (bucket) {
         bucket.count += 1;
-        bucket.annualizedAmount += c.annualizedAmount || 0;
+        bucket.annualizedAmount += normalizedAnnual;
       }
     }
   }
 
   return {
-    currency: org?.currency || "USD",
+    currency: targetCurrency,
     timezone: org?.timezone || "UTC",
     byRiskLevel,
     forecast12Months: monthBuckets,
-    items: contracts.map((c) => ({
-      id: c._id,
-      title: c.title,
-      vendorName: c.vendorId?.name || "Vendor",
-      departmentName: c.departmentId?.name || "Unassigned",
-      category: c.category,
-      amount: c.amount,
-      annualizedAmount: c.annualizedAmount,
-      currency: c.currency,
-      billingFrequency: c.billingFrequency,
-      renewalDate: c.renewalDate,
-      cancellationDeadline: c.cancellationDeadline,
-      riskLevel: c.riskLevel,
-      riskScore: c.riskScore,
-    })),
+    items: contracts.map((c) => {
+      const srcCurrency = normalizeCurrencyCode(c.currency, targetCurrency);
+      const { amount: normalizedAnnualizedAmount } = convertMinorUnits(
+        c.annualizedAmount || 0,
+        srcCurrency,
+        targetCurrency
+      );
+      return {
+        id: c._id,
+        title: c.title,
+        vendorName: c.vendorId?.name || "Vendor",
+        departmentName: c.departmentId?.name || "Unassigned",
+        category: c.category,
+        amount: c.amount,
+        annualizedAmount: c.annualizedAmount,
+        currency: srcCurrency,
+        normalizedAnnualizedAmount,
+        normalizedCurrency: targetCurrency,
+        billingFrequency: c.billingFrequency,
+        renewalDate: c.renewalDate,
+        cancellationDeadline: c.cancellationDeadline,
+        riskLevel: c.riskLevel,
+        riskScore: c.riskScore,
+      };
+    }),
   };
 }
 
 async function exportAnalyticsCsv(organizationId, query = {}) {
   const filter = buildAnalyticsContractFilter(organizationId, query);
-  const contracts = await Contract.find(filter)
-    .populate("vendorId", "name")
-    .populate("departmentId", "name")
-    .sort({ renewalDate: 1 })
-    .limit(2000);
+  const [org, contracts] = await Promise.all([
+    Organization.findById(organizationId).select("currency"),
+    Contract.find(filter)
+      .populate("vendorId", "name")
+      .populate("departmentId", "name")
+      .sort({ renewalDate: 1 })
+      .limit(2000),
+  ]);
+
+  const targetCurrency = normalizeCurrencyCode(org?.currency, "USD");
 
   const headers = [
     "Title",
@@ -332,33 +403,41 @@ async function exportAnalyticsCsv(organizationId, query = {}) {
     "Department",
     "Category",
     "Billing Frequency",
-    "Currency",
+    "Original Currency",
     "Amount (Minor Units)",
     "Annualized Spend (Minor Units)",
+    `Normalized Annualized Spend (${targetCurrency} Minor Units)`,
     "Renewal Date",
     "Cancellation Deadline",
     "Risk Level",
     "Risk Score",
   ];
 
-  const rows = contracts.map((c) =>
-    [
+  const rows = contracts.map((c) => {
+    const srcCurrency = normalizeCurrencyCode(c.currency, targetCurrency);
+    const { amount: normalizedAnnual } = convertMinorUnits(
+      c.annualizedAmount || 0,
+      srcCurrency,
+      targetCurrency
+    );
+    return [
       c.title,
       c.vendorId?.name || "",
       c.departmentId?.name || "",
       c.category,
       c.billingFrequency,
-      c.currency,
+      srcCurrency,
       c.amount,
       c.annualizedAmount,
+      normalizedAnnual,
       c.renewalDate ? new Date(c.renewalDate).toISOString().slice(0, 10) : "",
       c.cancellationDeadline ? new Date(c.cancellationDeadline).toISOString().slice(0, 10) : "",
       c.riskLevel,
       c.riskScore,
     ]
       .map(escapeCsvCell)
-      .join(",")
-  );
+      .join(",");
+  });
 
   return [headers.join(","), ...rows].join("\n");
 }

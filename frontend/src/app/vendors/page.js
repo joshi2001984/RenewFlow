@@ -6,6 +6,7 @@ import AppShell from "@/components/layout/AppShell";
 import VendorFormModal from "@/components/features/VendorFormModal";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
+import Select from "@/components/ui/Select";
 import { useAuthSession } from "@/lib/useAuthSession";
 import {
   archiveVendor,
@@ -195,12 +196,12 @@ export default function VendorsPage() {
             placeholder="Search vendor name, contact, category..."
             className="sm:col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
           />
-          <select
+          <Select
             value={query.category}
             onChange={(e) =>
               setQuery((p) => ({ ...p, category: e.target.value, page: 1 }))
             }
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            className="px-3 py-2 text-sm"
           >
             <option value="">All categories</option>
             {data.categories.map((cat) => (
@@ -208,18 +209,18 @@ export default function VendorsPage() {
                 {cat}
               </option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             value={query.status}
             onChange={(e) =>
               setQuery((p) => ({ ...p, status: e.target.value, page: 1 }))
             }
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            className="px-3 py-2 text-sm"
           >
             <option value="active">Active ({data.counts.active})</option>
             <option value="archived">Archived ({data.counts.archived})</option>
             <option value="all">All ({data.counts.all})</option>
-          </select>
+          </Select>
         </div>
 
         {error && (
@@ -367,17 +368,17 @@ export default function VendorsPage() {
                 <span>
                   Total: <strong className="text-slate-200">{data.pagination.total}</strong>
                 </span>
-                <select
+                <Select
                   value={query.limit}
                   onChange={(e) =>
                     setQuery((p) => ({ ...p, limit: Number(e.target.value), page: 1 }))
                   }
-                  className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-200"
+                  className="w-32 px-3 py-1.5 text-xs text-slate-200"
                 >
                   <option value={10}>10 / page</option>
                   <option value={25}>25 / page</option>
                   <option value={50}>50 / page</option>
-                </select>
+                </Select>
               </div>
               <div className="flex items-center gap-2">
                 <button
