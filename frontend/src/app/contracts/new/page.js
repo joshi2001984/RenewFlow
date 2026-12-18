@@ -59,7 +59,7 @@ function NewContractInner() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex items-center gap-2 text-sm text-slate-400">
           <Link href="/contracts" className="hover:text-white">
             Contracts

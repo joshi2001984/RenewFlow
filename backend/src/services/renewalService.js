@@ -16,6 +16,7 @@ const {
 const { recordAuditLog } = require("./auditService");
 const { createNotification } = require("./notificationService");
 const { sendWorkspaceWebhooks } = require("./webhookService");
+const { triggerOrgReminderCycle } = require("./reminderService");
 
 function formatRequest(doc) {
   const contract = doc.contractId && doc.contractId.title ? doc.contractId : null;
@@ -441,6 +442,10 @@ async function approveRequest({ organizationId, requestId, actorId, comment = ""
     }),
   ]);
 
+  if (doc.decision === "renew") {
+    triggerOrgReminderCycle(organizationId);
+  }
+
   const populated = await populateRequest(RenewalRequest.findById(doc._id));
   return formatRequest(populated);
 }
@@ -497,6 +502,10 @@ async function rejectRequest({ organizationId, requestId, actorId, reason }) {
     }),
   ]);
 
+  if (doc.decision === "renew") {
+    triggerOrgReminderCycle(organizationId);
+  }
+
   const populated = await populateRequest(RenewalRequest.findById(doc._id));
   return formatRequest(populated);
 }
@@ -538,6 +547,10 @@ async function requestChanges({ organizationId, requestId, actorId, comment }) {
       deepLink: `/renewals/${doc.contractId}/review?requestId=${doc._id}`,
     }),
   ]);
+
+  if (doc.decision === "renew") {
+    triggerOrgReminderCycle(organizationId);
+  }
 
   const populated = await populateRequest(RenewalRequest.findById(doc._id));
   return formatRequest(populated);
@@ -683,6 +696,10 @@ async function completeRequest({ organizationId, requestId, actorId }) {
       deepLink: `/contracts/${contract._id}`,
     }),
   ]);
+
+  if (doc.decision === "renew") {
+    triggerOrgReminderCycle(organizationId);
+  }
 
   const populated = await populateRequest(RenewalRequest.findById(doc._id));
   return formatRequest(populated);

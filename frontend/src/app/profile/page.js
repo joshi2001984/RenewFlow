@@ -80,7 +80,7 @@ function ProfileBody({ session, reloadSession }) {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">Your Profile</h1>
@@ -89,7 +89,7 @@ function ProfileBody({ session, reloadSession }) {
         <button
           type="button"
           onClick={handleLogout}
-          className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 hover:border-slate-500"
+          className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 hover:border-slate-500"
         >
           Logout
         </button>
@@ -119,7 +119,7 @@ function ProfileBody({ session, reloadSession }) {
               type="text"
               value={profileForm.name}
               onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+              className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white"
             />
           </div>
           <div>
@@ -131,7 +131,7 @@ function ProfileBody({ session, reloadSession }) {
                 setProfileForm((p) => ({ ...p, jobTitle: e.target.value }))
               }
               placeholder="VP of Finance"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+              className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white"
             />
           </div>
           <div>
@@ -141,13 +141,13 @@ function ProfileBody({ session, reloadSession }) {
               value={profileForm.phone}
               onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
               placeholder="+1 555-0100"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+              className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white"
             />
           </div>
           <button
             type="submit"
             disabled={savingProfile}
-            className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+            className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
           >
             {savingProfile ? "Saving..." : "Save Profile"}
           </button>
@@ -198,7 +198,7 @@ function ProfileBody({ session, reloadSession }) {
           <button
             type="submit"
             disabled={savingPw}
-            className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+            className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
           >
             {savingPw ? "Updating..." : "Change Password"}
           </button>

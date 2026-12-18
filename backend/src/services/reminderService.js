@@ -261,28 +261,92 @@ async function processDueReminders({ organizationId = null, now = new Date() } =
   return { processedCount: jobs.length, sentCount, failedCount };
 }
 
-async function runReminderCycle({ organizationId = null } = {}) {
-  const now = new Date();
-  const scheduled = await scheduleDueReminders({ organizationId, now });
-  const processed = await processDueReminders({ organizationId, now });
-  return {
-    scheduledCount: scheduled.scheduledCount,
-    ...processed,
-  };
+let activeCycleQueue = Promise.resolve();
+
+function runReminderCycle({ organizationId = null } = {}) {
+  const task = activeCycleQueue.then(async () => {
+    const now = new Date();
+    const scheduled = await scheduleDueReminders({ organizationId, now });
+    const processed = await processDueReminders({ organizationId, now });
+    return {
+      scheduledCount: scheduled.scheduledCount,
+      ...processed,
+    };
+  });
+
+  // Prevent a failed run from blocking subsequent cycles
+  activeCycleQueue = task.catch(() => {});
+  return task;
 }
 
-async function listReminderJobs({ organizationId }) {
-  const jobs = await ReminderJob.find({ organizationId })
-    .populate("contractId", "title")
-    .populate("recipientUserId", "name email")
-    .sort({ createdAt: -1 })
-    .limit(50);
-  return jobs.map(formatReminderJob);
+function triggerOrgReminderCycle(organizationId) {
+  if (!organizationId || process.env.DISABLE_REMINDER_WORKER === "true") {
+    return;
+  }
+  setImmediate(() => {
+    runReminderCycle({ organizationId })
+      .then((result) => {
+        if (result.scheduledCount > 0 || result.sentCount > 0 || result.failedCount > 0) {
+          console.log(
+            `[AutoReminder] org=${organizationId} scheduled=${result.scheduledCount} sent=${result.sentCount} failed=${result.failedCount}`
+          );
+        }
+      })
+      .catch((err) => {
+        console.error("[AutoReminder Error]", err.message);
+      });
+  });
+}
+
+async function listReminderJobs({
+  organizationId,
+  status = "all",
+  page = 1,
+  limit = 10,
+}) {
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeLimit = Math.min(50, Math.max(1, Number(limit) || 10));
+  const skip = (safePage - 1) * safeLimit;
+
+  const baseFilter = { organizationId };
+  const queryFilter =
+    status && status !== "all" ? { ...baseFilter, status } : baseFilter;
+
+  const [jobs, total, sentCount, pendingCount, failedCount] = await Promise.all([
+    ReminderJob.find(queryFilter)
+      .populate("contractId", "title")
+      .populate("recipientUserId", "name email")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(safeLimit),
+    ReminderJob.countDocuments(queryFilter),
+    ReminderJob.countDocuments({ ...baseFilter, status: "sent" }),
+    ReminderJob.countDocuments({ ...baseFilter, status: "pending" }),
+    ReminderJob.countDocuments({ ...baseFilter, status: "failed" }),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+
+  return {
+    items: jobs.map(formatReminderJob),
+    summary: {
+      sentCount,
+      pendingCount,
+      failedCount,
+    },
+    pagination: {
+      page: safePage,
+      limit: safeLimit,
+      total,
+      totalPages,
+    },
+  };
 }
 
 module.exports = {
   scheduleDueReminders,
   processDueReminders,
   runReminderCycle,
+  triggerOrgReminderCycle,
   listReminderJobs,
 };

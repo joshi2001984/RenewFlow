@@ -6,7 +6,14 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import AppShell from "@/components/layout/AppShell";
 import Select from "@/components/ui/Select";
 import { getContractById } from "@/lib/contractApi";
-import { formatDate, formatMoney, riskBadgeClasses, toDateInputValue } from "@/lib/formatters";
+import {
+  formatBillingFrequency,
+  formatDate,
+  formatMoney,
+  formatRiskLabel,
+  riskBadgeClasses,
+  toDateInputValue,
+} from "@/lib/formatters";
 import {
   getRenewalRequest,
   resubmitRenewalRequest,
@@ -130,7 +137,8 @@ function ReviewFormBody({ session, contract, existingRequest }) {
             <h2 className="text-lg font-semibold text-white">{contract.title}</h2>
             <p className="text-sm text-slate-400">
               {contract.vendor?.name || "Vendor"} &bull;{" "}
-              {formatMoney(contract.amount, contract.currency)} / {contract.billingFrequency}
+              {formatMoney(contract.amount, contract.currency)} /{" "}
+              {formatBillingFrequency(contract.billingFrequency)}
             </p>
           </div>
           <span
@@ -138,7 +146,7 @@ function ReviewFormBody({ session, contract, existingRequest }) {
               contract.riskLevel
             )}`}
           >
-            {contract.riskLevel} risk ({contract.riskScore})
+            {formatRiskLabel(contract.riskLevel, { withSuffix: true })} ({contract.riskScore})
           </span>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-3 text-xs border-t border-slate-800 pt-4">
@@ -273,10 +281,10 @@ function ReviewFormBody({ session, contract, existingRequest }) {
                 onChange={(e) => setProposedBillingFrequency(e.target.value)}
                 className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
               >
-                <option value="monthly">monthly</option>
-                <option value="quarterly">quarterly</option>
-                <option value="yearly">yearly</option>
-                <option value="one_time">one_time</option>
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="yearly">Yearly</option>
+                <option value="one_time">One-time</option>
               </Select>
             </div>
           </div>
@@ -452,7 +460,7 @@ function ReviewInner() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex items-center gap-2 text-sm text-slate-400">
           <Link href="/renewals" className="hover:text-white">
             Renewal Center

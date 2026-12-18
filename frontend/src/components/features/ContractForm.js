@@ -227,7 +227,7 @@ export default function ContractForm({
         </p>
         <Link
           href="/vendors"
-          className="mt-5 inline-block rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
+          className="rf-btn-primary mt-5 inline-flex rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
         >
           Go to Vendors
         </Link>
@@ -266,7 +266,7 @@ export default function ContractForm({
                 value={form.title}
                 onChange={handleChange}
                 placeholder="AWS Production Enterprise Plan"
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
               {fieldErrors.title && (
                 <p className="mt-1 text-xs text-rose-400">{fieldErrors.title}</p>
@@ -365,7 +365,7 @@ export default function ContractForm({
                 value={form.description}
                 onChange={handleChange}
                 placeholder="Seats included, SLA terms, or billing notes..."
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
             </div>
           </div>
@@ -396,7 +396,7 @@ export default function ContractForm({
                 value={form.amountMajor}
                 onChange={handleChange}
                 placeholder="499.00"
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
               {fieldErrors.amount && (
                 <p className="mt-1 text-xs text-rose-400">{fieldErrors.amount}</p>
@@ -451,7 +451,7 @@ export default function ContractForm({
                 value={form.paymentTerms}
                 onChange={handleChange}
                 placeholder="Net 30"
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
               />
             </div>
           </div>
@@ -467,7 +467,7 @@ export default function ContractForm({
                 type="date"
                 value={form.startDate}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
               />
               {fieldErrors.startDate && (
                 <p className="mt-1 text-xs text-rose-400">{fieldErrors.startDate}</p>
@@ -484,7 +484,7 @@ export default function ContractForm({
                 type="date"
                 value={form.endDate}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
               />
               {fieldErrors.endDate && (
                 <p className="mt-1 text-xs text-rose-400">{fieldErrors.endDate}</p>
@@ -516,7 +516,7 @@ export default function ContractForm({
                 type="date"
                 value={form.renewalDate}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
               />
               {fieldErrors.renewalDate && (
                 <p className="mt-1 text-xs text-rose-400">{fieldErrors.renewalDate}</p>
@@ -535,7 +535,7 @@ export default function ContractForm({
                 max="365"
                 value={form.noticeDays}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
               />
             </div>
 
@@ -566,11 +566,11 @@ export default function ContractForm({
                   onChange={handleChange}
                   className="mt-1.5 w-full px-3.5 py-2.5 text-sm"
                 >
-                  <option value="draft">draft</option>
-                  <option value="active">active</option>
-                  <option value="pending_renewal">pending_renewal</option>
-                  <option value="cancelled">cancelled</option>
-                  <option value="archived">archived</option>
+                  <option value="draft">Draft</option>
+                  <option value="active">Active</option>
+                  <option value="pending_renewal">Pending Renewal</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="archived">Archived</option>
                 </Select>
               </div>
               <div>
@@ -584,7 +584,7 @@ export default function ContractForm({
                   value={form.reason}
                   onChange={handleChange}
                   placeholder="e.g., Added 5 seats for Q2"
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                  className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
                 />
                 {fieldErrors.reason && (
                   <p className="mt-1 text-xs text-rose-400">{fieldErrors.reason}</p>
@@ -605,7 +605,7 @@ export default function ContractForm({
               type="file"
               accept="application/pdf,.pdf"
               onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
-              className="block w-full text-sm text-slate-300 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-800 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-700"
+              className="block w-full text-sm text-slate-300 file:mr-4 file:rounded-xl file:border file:border-slate-700/80 file:bg-slate-950 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-slate-200 hover:file:border-slate-500"
             />
           </div>
         )}
@@ -615,7 +615,7 @@ export default function ContractForm({
           <div className="flex items-center gap-3">
             <Link
               href={isEdit ? `/contracts/${initialContract.id}` : "/contracts"}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500"
+              className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500"
             >
               Cancel
             </Link>
@@ -623,7 +623,7 @@ export default function ContractForm({
               type="button"
               onClick={() => setResetConfirmOpen(true)}
               disabled={submitting}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white"
+              className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white"
             >
               Reset
             </button>
@@ -635,7 +635,7 @@ export default function ContractForm({
                 type="button"
                 onClick={() => submitWithStatus("draft")}
                 disabled={submitting}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:border-slate-500 disabled:opacity-50"
+                className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:border-slate-500 disabled:opacity-50"
               >
                 Save Draft
               </button>
@@ -643,7 +643,7 @@ export default function ContractForm({
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+              className="rf-btn-primary rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
             >
               {submitting
                 ? "Saving..."

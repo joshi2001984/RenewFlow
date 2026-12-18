@@ -1,5 +1,6 @@
 const Organization = require("../models/Organization");
 const AppError = require("../utils/AppError");
+const { triggerOrgReminderCycle } = require("./reminderService");
 
 function formatOrganization(org) {
   return {
@@ -56,6 +57,15 @@ async function updateCurrentOrganization({ organizationId, payload }) {
   }
 
   await org.save();
+
+  if (
+    payload.settings &&
+    (payload.settings.reminderDays !== undefined ||
+      payload.settings.urgentNoticeDays !== undefined)
+  ) {
+    triggerOrgReminderCycle(organizationId);
+  }
+
   return formatOrganization(org);
 }
 

@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import AppShell from "@/components/layout/AppShell";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
+import { AppPageSkeleton, TableSkeleton } from "@/components/shared/Skeleton";
 import Select from "@/components/ui/Select";
-import { formatDate } from "@/lib/formatters";
+import { formatDate, formatStatusLabel } from "@/lib/formatters";
 import {
   createInvitation,
   listTeam,
@@ -128,11 +129,7 @@ export default function TeamPage() {
   }
 
   if (sessionLoading) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
-        <p className="text-sm">Loading team...</p>
-      </div>
-    );
+    return <AppPageSkeleton rows={4} />;
   }
 
   if (sessionError) {
@@ -157,7 +154,7 @@ export default function TeamPage() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="w-full space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-white">Team &amp; Access</h1>
           <p className="mt-1 text-sm text-slate-400">
@@ -197,7 +194,7 @@ export default function TeamPage() {
                   setInviteForm((p) => ({ ...p, email: e.target.value }))
                 }
                 placeholder="teammate@company.com"
-                className="sm:col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500"
+                className="rf-input sm:col-span-2 rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500"
               />
               <Select
                 value={inviteForm.role}
@@ -229,7 +226,7 @@ export default function TeamPage() {
               <button
                 type="submit"
                 disabled={inviting}
-                className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+                className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
               >
                 {inviting ? "Sending..." : "Send Invitation"}
               </button>
@@ -238,14 +235,16 @@ export default function TeamPage() {
         )}
 
         {/* Members Table */}
-        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <div className="rf-card overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
           <div className="border-b border-slate-800 px-5 py-4">
             <h2 className="text-base font-semibold text-white">
               Workspace Members ({data.members.length})
             </h2>
           </div>
           {loading ? (
-            <p className="p-8 text-center text-sm text-slate-400">Loading members...</p>
+            <div className="p-4">
+              <TableSkeleton rows={4} cols={4} />
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -314,7 +313,7 @@ export default function TeamPage() {
                               : "border border-rose-500/30 bg-rose-500/10 text-rose-300"
                           }`}
                         >
-                          {m.status}
+                          {formatStatusLabel(m.status)}
                         </span>
                       </td>
                       {isAdmin && (

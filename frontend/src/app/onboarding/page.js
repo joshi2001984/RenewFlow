@@ -149,7 +149,7 @@ function OnboardingWizard({ session }) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white">Workspace Onboarding</h1>
@@ -213,7 +213,7 @@ function OnboardingWizard({ session }) {
               disabled={!isAdmin}
               value={orgForm.name}
               onChange={(e) => setOrgForm((p) => ({ ...p, name: e.target.value }))}
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60 focus:border-indigo-500 focus:outline-none"
+              className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white disabled:opacity-60 focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
@@ -229,7 +229,7 @@ function OnboardingWizard({ session }) {
                 value={orgForm.industry}
                 onChange={(e) => setOrgForm((p) => ({ ...p, industry: e.target.value }))}
                 placeholder="Software / Fintech / Retail"
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60 focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white disabled:opacity-60 focus:border-indigo-500 focus:outline-none"
               />
             </div>
 
@@ -298,7 +298,7 @@ function OnboardingWizard({ session }) {
               type="button"
               onClick={handleSaveCompanyStep}
               disabled={saving}
-              className="rounded-lg bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+              className="rf-btn-primary rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
             >
               {saving ? "Saving..." : "Continue"}
             </button>
@@ -322,12 +322,12 @@ function OnboardingWizard({ session }) {
                 value={newDeptName}
                 onChange={(e) => setNewDeptName(e.target.value)}
                 placeholder="e.g., Engineering"
-                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="rf-input flex-1 rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+                className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
               >
                 Add
               </button>
@@ -368,7 +368,7 @@ function OnboardingWizard({ session }) {
               type="button"
               onClick={() => setStep(1)}
               disabled={saving}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500"
+              className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-950 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500"
             >
               Back
             </button>
@@ -383,7 +383,7 @@ function OnboardingWizard({ session }) {
                 type="button"
                 onClick={() => handleComplete(false)}
                 disabled={saving}
-                className="rounded-lg bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+                className="rf-btn-primary rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
               >
                 {saving ? "Finishing..." : "Finish & Add Vendors"}
               </button>

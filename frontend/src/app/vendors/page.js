@@ -6,7 +6,9 @@ import AppShell from "@/components/layout/AppShell";
 import VendorFormModal from "@/components/features/VendorFormModal";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
+import { AppPageSkeleton, TableSkeleton } from "@/components/shared/Skeleton";
 import Select from "@/components/ui/Select";
+import { formatStatusLabel } from "@/lib/formatters";
 import { useAuthSession } from "@/lib/useAuthSession";
 import {
   archiveVendor,
@@ -126,11 +128,7 @@ export default function VendorsPage() {
   }
 
   if (sessionLoading) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
-        <p className="text-sm">Loading vendors...</p>
-      </div>
-    );
+    return <AppPageSkeleton rows={5} />;
   }
 
   if (sessionError) {
@@ -154,7 +152,7 @@ export default function VendorsPage() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-white">Vendors</h1>
@@ -168,7 +166,7 @@ export default function VendorsPage() {
               type="button"
               onClick={handleExport}
               disabled={exporting || data.pagination.total === 0}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-500 disabled:opacity-50"
+              className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-500 disabled:opacity-50"
             >
               {exporting ? "Exporting..." : "Export CSV"}
             </button>
@@ -179,7 +177,7 @@ export default function VendorsPage() {
                   setEditingVendor(null);
                   setModalOpen(true);
                 }}
-                className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
+                className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
               >
                 + Add Vendor
               </button>
@@ -188,13 +186,13 @@ export default function VendorsPage() {
         </div>
 
         {/* Filters */}
-        <div className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:grid-cols-4">
+        <div className="rf-card grid gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:grid-cols-4">
           <input
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search vendor name, contact, category..."
-            className="sm:col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="rf-input sm:col-span-2 rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
           />
           <Select
             value={query.category}
@@ -230,9 +228,7 @@ export default function VendorsPage() {
         )}
 
         {loading ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-10 text-center text-sm text-slate-400">
-            Loading vendor directory...
-          </div>
+          <TableSkeleton rows={5} cols={5} />
         ) : data.items.length === 0 ? (
           <EmptyState
             title="No vendors match your filters"
@@ -324,7 +320,7 @@ export default function VendorsPage() {
                               : "border border-slate-700 bg-slate-800 text-slate-400"
                           }`}
                         >
-                          {vendor.status}
+                          {formatStatusLabel(vendor.status)}
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-right space-x-3 whitespace-nowrap">

@@ -3,8 +3,8 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import AuthPageShell from "@/components/layout/AuthPageShell";
 import PasswordInput from "@/components/ui/PasswordInput";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import { loginAccount } from "@/lib/authApi";
 
 function LoginForm() {
@@ -50,10 +50,10 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-8 shadow-xl">
+    <div className="rf-card w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/95 p-8 shadow-2xl backdrop-blur-md">
       <div className="mb-6">
         <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-400">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-500 text-xs font-bold text-white">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-indigo-500 text-xs font-bold text-white shadow-sm">
             RF
           </span>
           RenewFlow
@@ -89,7 +89,7 @@ function LoginForm() {
             value={form.email}
             onChange={handleChange}
             placeholder="maya@company.com"
-            className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
           />
         </div>
 
@@ -129,7 +129,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 w-full rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60 transition"
+          className="rf-btn-primary mt-2 w-full rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60 transition"
         >
           {submitting ? "Signing in..." : "Login"}
         </button>
@@ -147,13 +147,10 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12">
-      <div className="fixed top-4 right-4 z-30">
-        <ThemeToggle />
-      </div>
-      <Suspense fallback={<div className="text-sm text-slate-400">Loading...</div>}>
+    <AuthPageShell>
+      <Suspense fallback={<div className="text-sm text-slate-400 text-center">Loading...</div>}>
         <LoginForm />
       </Suspense>
-    </div>
+    </AuthPageShell>
   );
 }

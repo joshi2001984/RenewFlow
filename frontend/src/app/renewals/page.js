@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/layout/AppShell";
 import EmptyState from "@/components/shared/EmptyState";
+import { AppPageSkeleton, TableSkeleton } from "@/components/shared/Skeleton";
 import Select from "@/components/ui/Select";
 import {
   formatDate,
+  formatDecisionSummary,
   formatMoney,
+  formatRiskLabel,
   riskBadgeClasses,
   statusBadgeClasses,
 } from "@/lib/formatters";
@@ -85,11 +88,7 @@ export default function RenewalsPage() {
   }, [session, query]);
 
   if (sessionLoading) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
-        <p className="text-sm">Loading Renewal Center...</p>
-      </div>
-    );
+    return <AppPageSkeleton rows={5} />;
   }
 
   if (sessionError) {
@@ -135,7 +134,7 @@ export default function RenewalsPage() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-white">Renewal Center</h1>
@@ -172,7 +171,7 @@ export default function RenewalsPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search contract or vendor..."
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="rf-input rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
           />
           <Select
             value={query.windowDays}
@@ -223,9 +222,7 @@ export default function RenewalsPage() {
         )}
 
         {loading ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-10 text-center text-sm text-slate-400">
-            Loading renewal schedule...
-          </div>
+          <TableSkeleton rows={5} cols={6} />
         ) : data.items.length === 0 ? (
           <EmptyState
             title="No renewals match your filters"
@@ -288,7 +285,7 @@ export default function RenewalsPage() {
                             item.riskLevel
                           )}`}
                         >
-                          {item.riskLevel} ({item.riskScore})
+                          {formatRiskLabel(item.riskLevel)} ({item.riskScore})
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-xs">
@@ -304,7 +301,10 @@ export default function RenewalsPage() {
                                 : "draft"
                             )}`}
                           >
-                            {item.latestRequest.decision}: {item.latestRequest.status}
+                            {formatDecisionSummary(
+                              item.latestRequest.decision,
+                              item.latestRequest.status
+                            )}
                           </span>
                         ) : (
                           <span className="text-slate-500">Not started</span>

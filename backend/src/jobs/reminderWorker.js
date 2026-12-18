@@ -1,6 +1,7 @@
+const env = require("../config/env");
 const reminderService = require("../services/reminderService");
 
-const DEFAULT_INTERVAL_MS = 15 * 60 * 1000;
+const DEFAULT_INTERVAL_MS = (env.reminderIntervalMinutes || 5) * 60 * 1000;
 
 let timerHandle = null;
 let running = false;
@@ -26,6 +27,10 @@ function startReminderWorker(intervalMs = DEFAULT_INTERVAL_MS) {
   if (process.env.DISABLE_REMINDER_WORKER === "true" || timerHandle) {
     return;
   }
+  const minutes = Math.round(intervalMs / 60000);
+  console.log(
+    `[ReminderWorker] Automatic reminder check active every ${minutes} minute(s)`
+  );
   const initialDelay = setTimeout(() => {
     tick();
   }, 5000);

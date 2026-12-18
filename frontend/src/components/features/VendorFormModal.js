@@ -144,7 +144,7 @@ function VendorFormBody({ initialVendor, onSuccess, onClose }) {
                 value={form.name}
                 onChange={handleChange}
                 placeholder="Amazon Web Services"
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
               {fieldErrors.name && (
                 <p className="mt-1 text-xs text-rose-400">{fieldErrors.name}</p>
@@ -185,7 +185,7 @@ function VendorFormBody({ initialVendor, onSuccess, onClose }) {
               value={form.website}
               onChange={handleChange}
               placeholder="https://aws.amazon.com"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
             />
             {fieldErrors.website && (
               <p className="mt-1 text-xs text-rose-400">{fieldErrors.website}</p>
@@ -204,7 +204,7 @@ function VendorFormBody({ initialVendor, onSuccess, onClose }) {
                 value={form.contactName}
                 onChange={handleChange}
                 placeholder="Account Rep"
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
             </div>
             <div>
@@ -218,7 +218,7 @@ function VendorFormBody({ initialVendor, onSuccess, onClose }) {
                 value={form.contactEmail}
                 onChange={handleChange}
                 placeholder="rep@vendor.com"
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
               {fieldErrors["contact.email"] && (
                 <p className="mt-1 text-xs text-rose-400">{fieldErrors["contact.email"]}</p>
@@ -235,7 +235,7 @@ function VendorFormBody({ initialVendor, onSuccess, onClose }) {
                 value={form.contactPhone}
                 onChange={handleChange}
                 placeholder="+1 555-0100"
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
             </div>
           </div>
@@ -251,7 +251,7 @@ function VendorFormBody({ initialVendor, onSuccess, onClose }) {
               value={form.notes}
               onChange={handleChange}
               placeholder="Billing portal details, renewal contact notes..."
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
@@ -260,14 +260,14 @@ function VendorFormBody({ initialVendor, onSuccess, onClose }) {
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
+              className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+              className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
             >
               {submitting ? "Saving..." : isEditing ? "Save Changes" : "Create Vendor"}
             </button>

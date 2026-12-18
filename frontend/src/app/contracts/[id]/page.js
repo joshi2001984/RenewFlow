@@ -21,9 +21,12 @@ import {
 import {
   daysUntil,
   formatAuditAction,
+  formatBillingFrequency,
   formatDate,
   formatDateTime,
   formatMoney,
+  formatRiskLabel,
+  formatStatusLabel,
   riskBadgeClasses,
   statusBadgeClasses,
 } from "@/lib/formatters";
@@ -207,7 +210,7 @@ export default function ContractDetailPage() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-5xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex items-center gap-2 text-sm text-slate-400">
           <Link href="/contracts" className="hover:text-white">
             Contracts
@@ -242,14 +245,14 @@ export default function ContractDetailPage() {
                       c.status
                     )}`}
                   >
-                    {c.status}
+                    {formatStatusLabel(c.status)}
                   </span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${riskBadgeClasses(
                       c.riskLevel
                     )}`}
                   >
-                    {c.riskLevel} risk ({c.riskScore}/100)
+                    {formatRiskLabel(c.riskLevel, { withSuffix: true })} ({c.riskScore}/100)
                   </span>
                 </div>
                 <p className="mt-1.5 text-sm text-slate-400">
@@ -268,7 +271,7 @@ export default function ContractDetailPage() {
                 {["active", "pending_renewal"].includes(c.status) && (
                   <Link
                     href={`/renewals/${c.id}/review`}
-                    className="rounded-lg bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-400"
+                    className="rf-btn-primary rounded-xl bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-400"
                   >
                     Start Renewal Review
                   </Link>
@@ -276,7 +279,7 @@ export default function ContractDetailPage() {
                 {canManage && (
                   <Link
                     href={`/contracts/${c.id}/edit`}
-                    className="rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-500"
+                    className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-500"
                   >
                     Edit
                   </Link>
@@ -284,7 +287,7 @@ export default function ContractDetailPage() {
                 <button
                   type="button"
                   onClick={handleDuplicate}
-                  className="rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-500"
+                  className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-500"
                 >
                   Duplicate
                 </button>
@@ -292,7 +295,7 @@ export default function ContractDetailPage() {
                   <button
                     type="button"
                     onClick={() => setConfirmState({ type: "delete_draft" })}
-                    className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-200"
+                    className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-200"
                   >
                     Delete Draft
                   </button>
@@ -301,7 +304,7 @@ export default function ContractDetailPage() {
                   <button
                     type="button"
                     onClick={() => setConfirmState({ type: "archive" })}
-                    className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-200"
+                    className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-200"
                   >
                     Archive
                   </button>
@@ -346,7 +349,7 @@ export default function ContractDetailPage() {
                     <div className="flex justify-between">
                       <dt className="text-slate-400">Billing Amount</dt>
                       <dd className="font-medium text-white">
-                        {formatMoney(c.amount, c.currency)} / {c.billingFrequency}
+                        {formatMoney(c.amount, c.currency)} / {formatBillingFrequency(c.billingFrequency)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
@@ -438,7 +441,7 @@ export default function ContractDetailPage() {
                         c.riskLevel
                       )}`}
                     >
-                      {c.riskScore}/100 ({c.riskLevel})
+                      {c.riskScore}/100 ({formatRiskLabel(c.riskLevel)})
                     </span>
                   </div>
                   {c.riskReasons?.length > 0 ? (
@@ -466,7 +469,7 @@ export default function ContractDetailPage() {
                       Private tenant-scoped storage. Only PDFs up to 10 MB are accepted.
                     </p>
                   </div>
-                  <label className="cursor-pointer rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400">
+                  <label className="rf-btn-primary cursor-pointer rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400">
                     {uploading ? "Uploading..." : "+ Upload PDF"}
                     <input
                       type="file"
@@ -555,7 +558,7 @@ export default function ContractDetailPage() {
                           <p className="text-slate-400">
                             By {v.changedBy?.name || "Member"} &bull;{" "}
                             {formatMoney(v.snapshot.amount, v.snapshot.currency)} /{" "}
-                            {v.snapshot.billingFrequency} ({v.snapshot.status})
+                            {formatBillingFrequency(v.snapshot.billingFrequency)} ({formatStatusLabel(v.snapshot.status)})
                           </p>
                         </li>
                       ))}
@@ -606,13 +609,13 @@ export default function ContractDetailPage() {
                     value={commentBody}
                     onChange={(e) => setCommentBody(e.target.value)}
                     placeholder="Add a note for Finance or your team..."
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                    className="rf-input w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
                   />
                   <div className="flex justify-end">
                     <button
                       type="submit"
                       disabled={postingComment || !commentBody.trim()}
-                      className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+                      className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
                     >
                       {postingComment ? "Posting..." : "Post Comment"}
                     </button>

@@ -9,11 +9,11 @@ This document tracks the planned UI/UX upgrades for RenewFlow one by one. As eac
 - [x] **1. Global Font (`Geist`) & Base CSS Polish**
 - [x] **2. Sidebar Icons & Sticky App Shell**
 - [x] **3. Dark & Light Theme Support with Theme Toggler**
-- [ ] **4. Unified Input, Button & Card Styling**
-- [ ] **5. Loading Skeletons Instead of Plain Loading Text**
-- [ ] **6. Dashboard & Analytics Visual + Chart Upgrades**
-- [ ] **7. Landing Page & Auth Card Visual Polish**
-- [ ] **8. Stack Dashboard Upcoming Renewals & Recent Activity Vertically (One by One)**
+- [x] **4. Unified Input, Button & Card Styling**
+- [x] **5. Loading Skeletons Instead of Plain Loading Text**
+- [x] **6. Dashboard & Analytics Visual + Chart Upgrades**
+- [x] **7. Landing Page & Auth Card Visual Polish**
+- [x] **8. Stack Dashboard Upcoming Renewals & Recent Activity Vertically (One by One)**
 
 ---
 
@@ -67,7 +67,7 @@ This document tracks the planned UI/UX upgrades for RenewFlow one by one. As eac
 ---
 
 ### 4. Unified Input, Button & Card Styling
-* **Status:** `[ ] Pending`
+* **Status:** `[x] Completed`
 * **Why:** `<Select>` dropdowns already use `rounded-xl`, smooth shadows, and `focus:ring-2 focus:ring-indigo-500/25`, while many `<input>`, `<textarea>`, and button controls still use plain `rounded-lg` without unified focus rings or hover states.
 * **Changes:**
   * Define consistent reusable utility classes or shared styling rules for inputs, textareas, primary/secondary buttons, and surface cards.
@@ -81,7 +81,7 @@ This document tracks the planned UI/UX upgrades for RenewFlow one by one. As eac
 ---
 
 ### 5. Loading Skeletons Instead of Plain Loading Text
-* **Status:** `[ ] Pending`
+* **Status:** `[x] Completed`
 * **Why:** Most pages currently show centered `"Loading..."` strings or `"—"` dashes while fetching API data, causing layout jumps.
 * **Changes:**
   * Create a reusable skeleton loader component (`frontend/src/components/shared/Skeleton.js`) for KPI cards, table rows, and notification lists.
@@ -93,7 +93,7 @@ This document tracks the planned UI/UX upgrades for RenewFlow one by one. As eac
 ---
 
 ### 6. Dashboard & Analytics Visual + Chart Upgrades
-* **Status:** `[ ] Pending`
+* **Status:** `[x] Completed`
 * **Why:** KPI cards and bar charts in `dashboard/page.js` and `analytics/page.js` rely on plain `title=""` attributes for hover values and lack visual KPI icon badges.
 * **Changes:**
   * Add category icon badges and subtle hover elevation to Dashboard and Analytics KPI cards.
@@ -106,7 +106,7 @@ This document tracks the planned UI/UX upgrades for RenewFlow one by one. As eac
 ---
 
 ### 7. Landing Page & Auth Card Visual Polish
-* **Status:** `[ ] Pending`
+* **Status:** `[x] Completed`
 * **Why:** `frontend/src/app/page.js` and auth pages (`/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`) can present a stronger first impression.
 * **Changes:**
   * Add subtle ambient gradient highlights and grid accents on the landing hero.
@@ -119,7 +119,7 @@ This document tracks the planned UI/UX upgrades for RenewFlow one by one. As eac
 ---
 
 ### 8. Stack Dashboard Upcoming Renewals & Recent Activity Vertically (One by One)
-* **Status:** `[ ] Pending`
+* **Status:** `[x] Completed`
 * **Why:** Currently on the Dashboard (`frontend/src/app/dashboard/page.js`), **Upcoming Renewals** (`lg:col-span-2`) and **Recent Activity** render side by side in a 3-column grid (`grid gap-6 lg:grid-cols-3`), making the activity panel narrow and squeezing the renewals table.
 * **Changes:**
   * Stack **Upcoming Renewals** and **Recent Activity** one below the other (full-width vertical sections) instead of side by side.
@@ -131,6 +131,6 @@ This document tracks the planned UI/UX upgrades for RenewFlow one by one. As eac
 
 ## Final Verification Gate
 Once all 8 items above are implemented:
-- [ ] Run `cd frontend; npm run lint` with 0 errors/warnings
-- [ ] Run `cd frontend; npm run build` and confirm all 22 routes compile cleanly
-- [ ] Check off every completed item (`[x]`) in this file
+- [x] Run `cd frontend; npm run lint` with 0 errors/warnings
+- [x] Run `cd frontend; npm run build` and confirm all 22 routes compile cleanly
+- [x] Check off every completed item (`[x]`) in this file

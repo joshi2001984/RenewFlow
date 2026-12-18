@@ -7,6 +7,7 @@ import AppShell from "@/components/layout/AppShell";
 import ImportContractsModal from "@/components/features/ImportContractsModal";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
+import { AppPageSkeleton, TableSkeleton } from "@/components/shared/Skeleton";
 import Select from "@/components/ui/Select";
 import { useAuthSession } from "@/lib/useAuthSession";
 import {
@@ -19,8 +20,11 @@ import {
   listContracts,
 } from "@/lib/contractApi";
 import {
+  formatBillingFrequency,
   formatDate,
   formatMoney,
+  formatRiskLabel,
+  formatStatusLabel,
   riskBadgeClasses,
   statusBadgeClasses,
 } from "@/lib/formatters";
@@ -199,11 +203,7 @@ function ContractsContent() {
   }
 
   if (sessionLoading) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
-        <p className="text-sm">Loading contracts...</p>
-      </div>
-    );
+    return <AppPageSkeleton rows={6} />;
   }
 
   if (sessionError) {
@@ -228,7 +228,7 @@ function ContractsContent() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-white">Contracts</h1>
@@ -241,7 +241,7 @@ function ContractsContent() {
               <button
                 type="button"
                 onClick={() => setImportOpen(true)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
+                className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
               >
                 Import CSV
               </button>
@@ -250,13 +250,13 @@ function ContractsContent() {
               type="button"
               onClick={handleExport}
               disabled={exporting || data.pagination.total === 0}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-slate-500 disabled:opacity-50"
+              className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-slate-500 disabled:opacity-50"
             >
               {exporting ? "Exporting..." : "Export CSV"}
             </button>
             <Link
               href="/contracts/new"
-              className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
+              className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
             >
               + Add Contract
             </Link>
@@ -264,13 +264,13 @@ function ContractsContent() {
         </div>
 
         {/* Filter bar */}
-        <div className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="rf-card grid gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:grid-cols-3 lg:grid-cols-6">
           <input
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search contract or vendor..."
-            className="sm:col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="rf-input sm:col-span-2 rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
           />
           <Select
             value={query.status}
@@ -390,9 +390,7 @@ function ContractsContent() {
         )}
 
         {loading ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-10 text-center text-sm text-slate-400">
-            Loading contracts...
-          </div>
+          <TableSkeleton rows={6} cols={6} />
         ) : data.items.length === 0 ? (
           <EmptyState
             title="No contracts match your filters"
@@ -481,7 +479,7 @@ function ContractsContent() {
                         <div className="font-medium text-white">
                           {formatMoney(c.amount, c.currency)}{" "}
                           <span className="text-xs font-normal text-slate-400">
-                            / {c.billingFrequency}
+                            / {formatBillingFrequency(c.billingFrequency)}
                           </span>
                         </div>
                         <div className="text-xs text-slate-400">
@@ -502,7 +500,7 @@ function ContractsContent() {
                             c.riskLevel
                           )}`}
                         >
-                          {c.riskLevel} ({c.riskScore})
+                          {formatRiskLabel(c.riskLevel)} ({c.riskScore})
                         </span>
                       </td>
                       <td className="px-4 py-3.5">
@@ -511,7 +509,7 @@ function ContractsContent() {
                             c.status
                           )}`}
                         >
-                          {c.status}
+                          {formatStatusLabel(c.status)}
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-right space-x-2.5 whitespace-nowrap text-xs">

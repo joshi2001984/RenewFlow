@@ -124,7 +124,7 @@ export default function AppNavigation({
       >
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
           <Link href="/dashboard" className="flex items-center gap-2.5 font-semibold text-white">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-500 text-xs font-bold text-white">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-indigo-500 text-xs font-bold text-white shadow-sm">
               RF
             </span>
             <span>RenewFlow</span>
@@ -201,7 +201,7 @@ export default function AppNavigation({
           <Link
             href="/profile"
             onClick={onCloseMobile}
-            className="block rounded-lg p-1.5 -m-1.5 hover:bg-slate-800/70 transition"
+            className="block rounded-xl p-1.5 -m-1.5 hover:bg-slate-800/70 transition"
           >
             <p className="truncate text-sm font-medium text-white">{session?.user?.name}</p>
             <p className="truncate text-xs text-slate-400">{session?.user?.email}</p>
@@ -211,7 +211,7 @@ export default function AppNavigation({
             type="button"
             onClick={onLogout}
             disabled={loggingOut}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-500 hover:text-white disabled:opacity-60 transition"
+            className="rf-btn-secondary w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-500 hover:text-white disabled:opacity-60 transition"
           >
             {loggingOut ? "Signing out..." : "Logout"}
           </button>

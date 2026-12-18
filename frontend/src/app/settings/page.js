@@ -2,8 +2,14 @@
 
 import { useEffect, useState } from "react";
 import AppShell from "@/components/layout/AppShell";
+import { AppPageSkeleton, ListSkeleton } from "@/components/shared/Skeleton";
 import Select from "@/components/ui/Select";
-import { formatAuditAction, formatDateTime } from "@/lib/formatters";
+import {
+  formatAuditAction,
+  formatDateTime,
+  formatEntityType,
+  formatStatusLabel,
+} from "@/lib/formatters";
 import {
   archiveDepartment,
   createDepartment,
@@ -43,8 +49,13 @@ function SettingsBody({ session, reloadSession }) {
 
   const [departments, setDepartments] = useState([]);
   const [newDeptName, setNewDeptName] = useState("");
-  const [auditData, setAuditData] = useState({ items: [], pagination: { page: 1, totalPages: 1 } });
+  const [auditData, setAuditData] = useState({
+    items: [],
+    pagination: { page: 1, totalPages: 1, total: 0 },
+  });
   const [auditEntityFilter, setAuditEntityFilter] = useState("");
+  const [auditPage, setAuditPage] = useState(1);
+  const [auditLoading, setAuditLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testingChannel, setTestingChannel] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
@@ -66,15 +77,20 @@ function SettingsBody({ session, reloadSession }) {
   useEffect(() => {
     if (tab !== "audit" || !canViewAudit) return undefined;
     let cancelled = false;
-    listAuditLogs({ entityType: auditEntityFilter, page: 1, limit: 25 })
+    listAuditLogs({ entityType: auditEntityFilter, page: auditPage, limit: 25 })
       .then((res) => {
-        if (!cancelled) setAuditData(res.data);
+        if (!cancelled) {
+          setAuditData(res.data);
+          setAuditLoading(false);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setAuditLoading(false);
+      });
     return () => {
       cancelled = true;
     };
-  }, [tab, canViewAudit, auditEntityFilter]);
+  }, [tab, canViewAudit, auditEntityFilter, auditPage]);
 
   async function handleSaveSettings(e) {
     e.preventDefault();
@@ -160,7 +176,7 @@ function SettingsBody({ session, reloadSession }) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-white">Workspace Settings</h1>
         <p className="mt-1 text-sm text-slate-400">
@@ -177,6 +193,9 @@ function SettingsBody({ session, reloadSession }) {
               setTab(t.id);
               setStatusMsg("");
               setError("");
+              if (t.id === "audit" && canViewAudit) {
+                setAuditLoading(true);
+              }
             }}
             className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
               tab === t.id
@@ -215,7 +234,7 @@ function SettingsBody({ session, reloadSession }) {
                   disabled={!isAdmin}
                   value={orgForm.name}
                   onChange={(e) => setOrgForm((p) => ({ ...p, name: e.target.value }))}
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
+                  className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
                 />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -226,7 +245,7 @@ function SettingsBody({ session, reloadSession }) {
                     disabled={!isAdmin}
                     value={orgForm.industry}
                     onChange={(e) => setOrgForm((p) => ({ ...p, industry: e.target.value }))}
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
+                    className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
                   />
                 </div>
                 <div>
@@ -306,7 +325,7 @@ function SettingsBody({ session, reloadSession }) {
                       setOrgForm((p) => ({ ...p, reminderDaysText: e.target.value }))
                     }
                     placeholder="90, 60, 30"
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
+                    className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
                   />
                 </div>
                 <div>
@@ -322,7 +341,7 @@ function SettingsBody({ session, reloadSession }) {
                     onChange={(e) =>
                       setOrgForm((p) => ({ ...p, urgentNoticeDays: e.target.value }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
+                    className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -351,14 +370,14 @@ function SettingsBody({ session, reloadSession }) {
                           setOrgForm((p) => ({ ...p, slackWebhookUrl: e.target.value }))
                         }
                         placeholder="https://hooks.slack.com/services/..."
-                        className="flex-1 min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 disabled:opacity-60"
+                        className="rf-input flex-1 min-w-0 rounded-xl border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-xs text-white placeholder-slate-500 disabled:opacity-60"
                       />
                       {isAdmin && (
                         <button
                           type="button"
                           disabled={testingChannel === "slack" || !orgForm.slackWebhookUrl.trim()}
                           onClick={() => handleTestWebhook("slack")}
-                          className="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400 disabled:opacity-40"
+                          className="rf-btn-secondary shrink-0 rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400 disabled:opacity-40"
                         >
                           {testingChannel === "slack" ? "Sending..." : "Test"}
                         </button>
@@ -379,14 +398,14 @@ function SettingsBody({ session, reloadSession }) {
                           setOrgForm((p) => ({ ...p, teamsWebhookUrl: e.target.value }))
                         }
                         placeholder="https://outlook.office.com/webhook/..."
-                        className="flex-1 min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 disabled:opacity-60"
+                        className="rf-input flex-1 min-w-0 rounded-xl border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-xs text-white placeholder-slate-500 disabled:opacity-60"
                       />
                       {isAdmin && (
                         <button
                           type="button"
                           disabled={testingChannel === "teams" || !orgForm.teamsWebhookUrl.trim()}
                           onClick={() => handleTestWebhook("teams")}
-                          className="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400 disabled:opacity-40"
+                          className="rf-btn-secondary shrink-0 rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400 disabled:opacity-40"
                         >
                           {testingChannel === "teams" ? "Sending..." : "Test"}
                         </button>
@@ -403,7 +422,7 @@ function SettingsBody({ session, reloadSession }) {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+                className="rf-btn-primary rounded-xl bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save Settings"}
               </button>
@@ -413,7 +432,7 @@ function SettingsBody({ session, reloadSession }) {
       )}
 
       {tab === "departments" && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4">
+        <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4">
           {isAdmin && (
             <form onSubmit={handleAddDept} className="flex gap-3">
               <input
@@ -421,11 +440,11 @@ function SettingsBody({ session, reloadSession }) {
                 value={newDeptName}
                 onChange={(e) => setNewDeptName(e.target.value)}
                 placeholder="Add new department..."
-                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white"
+                className="rf-input flex-1 rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-sm text-white"
               />
               <button
                 type="submit"
-                className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white"
+                className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white"
               >
                 Add
               </button>
@@ -439,7 +458,7 @@ function SettingsBody({ session, reloadSession }) {
               >
                 <div>
                   <span className="font-medium text-white">{d.name}</span>
-                  <span className="ml-2 text-xs text-slate-400">({d.status})</span>
+                  <span className="ml-2 text-xs text-slate-400">({formatStatusLabel(d.status)})</span>
                 </div>
                 {isAdmin && (
                   <button
@@ -468,7 +487,11 @@ function SettingsBody({ session, reloadSession }) {
                 <h2 className="text-base font-semibold text-white">Organization Audit Trail</h2>
                 <Select
                   value={auditEntityFilter}
-                  onChange={(e) => setAuditEntityFilter(e.target.value)}
+                  onChange={(e) => {
+                    setAuditEntityFilter(e.target.value);
+                    setAuditPage(1);
+                    setAuditLoading(true);
+                  }}
                   className="w-44 px-3 py-1.5 text-xs"
                 >
                   <option value="">All Entities</option>
@@ -477,29 +500,67 @@ function SettingsBody({ session, reloadSession }) {
                   <option value="invitation">Invitations</option>
                 </Select>
               </div>
-              {auditData.items.length === 0 ? (
+              {auditLoading ? (
+                <ListSkeleton items={4} />
+              ) : auditData.items.length === 0 ? (
                 <p className="text-sm text-slate-400">No audit records match your filter.</p>
               ) : (
-                <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/60">
-                  {auditData.items.map((a) => (
-                    <li
-                      key={a.id}
-                      className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs"
-                    >
-                      <div>
-                        <span className="font-semibold text-indigo-300">
-                          {formatAuditAction(a.action)}
+                <>
+                  <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/60">
+                    {auditData.items.map((a) => (
+                      <li
+                        key={a.id}
+                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs"
+                      >
+                        <div>
+                          <span className="font-semibold text-indigo-300">
+                            {formatAuditAction(a.action)}
+                          </span>
+                          <span className="ml-2 text-slate-400">
+                            by {a.actor?.name || "System"} ({formatEntityType(a.entityType)})
+                          </span>
+                        </div>
+                        <span className="text-slate-500">
+                          {formatDateTime(a.createdAt, tz)}
                         </span>
-                        <span className="ml-2 text-slate-400">
-                          by {a.actor?.name || "System"} ({a.entityType})
-                        </span>
-                      </div>
-                      <span className="text-slate-500">
-                        {formatDateTime(a.createdAt, tz)}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-slate-400">
+                    <span>
+                      Total: <strong className="text-slate-200">{auditData.pagination?.total ?? auditData.items.length}</strong> events
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={auditPage <= 1}
+                        onClick={() => {
+                          setAuditLoading(true);
+                          setAuditPage((p) => Math.max(1, p - 1));
+                        }}
+                        className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40"
+                      >
+                        Previous
+                      </button>
+                      <span>
+                        Page {auditData.pagination?.page || auditPage} of{" "}
+                        {auditData.pagination?.totalPages || 1}
                       </span>
-                    </li>
-                  ))}
-                </ul>
+                      <button
+                        type="button"
+                        disabled={auditPage >= (auditData.pagination?.totalPages || 1)}
+                        onClick={() => {
+                          setAuditLoading(true);
+                          setAuditPage((p) => p + 1);
+                        }}
+                        className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                </>
               )}
             </>
           )}
@@ -513,11 +574,7 @@ export default function SettingsPage() {
   const { session, loading, error, reload } = useAuthSession();
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
-        <p className="text-sm">Loading settings...</p>
-      </div>
-    );
+    return <AppPageSkeleton rows={4} />;
   }
 
   if (error) {

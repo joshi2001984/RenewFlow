@@ -18,6 +18,7 @@ const {
   buildContractSnapshot,
 } = require("../utils/contractLogic");
 const { recordAuditLog } = require("./auditService");
+const { triggerOrgReminderCycle } = require("./reminderService");
 
 const SORT_FIELDS = new Set([
   "title",
@@ -316,7 +317,7 @@ async function exportContractsCsv({ organizationId, query }) {
   return [headers.join(","), ...rows].join("\n");
 }
 
-async function createContract({ organizationId, userId, payload }) {
+async function createContract({ organizationId, userId, payload, skipReminderTrigger = false }) {
   await verifyOrgReferences({
     organizationId,
     vendorId: payload.vendorId,
@@ -388,6 +389,14 @@ async function createContract({ organizationId, userId, payload }) {
       after: buildContractSnapshot(contract),
     }),
   ]);
+
+  if (
+    !skipReminderTrigger &&
+    ["active", "pending_renewal"].includes(contract.status) &&
+    contract.renewalDate
+  ) {
+    triggerOrgReminderCycle(organizationId);
+  }
 
   const populated = await populateContract(Contract.findById(contract._id));
   return formatContract(populated);
@@ -564,6 +573,10 @@ async function updateContract({ organizationId, userId, contractId, payload }) {
   }
 
   await Promise.all(postOps);
+
+  if (["active", "pending_renewal"].includes(contract.status) && contract.renewalDate) {
+    triggerOrgReminderCycle(organizationId);
+  }
 
   const populated = await populateContract(Contract.findById(contract._id));
   return formatContract(populated);
@@ -819,8 +832,12 @@ async function importContractsCsv({ organizationId, userId, payload }) {
         organizationId,
         userId,
         payload: item.parsed,
+        skipReminderTrigger: true,
       });
       createdCount += 1;
+    }
+    if (createdCount > 0) {
+      triggerOrgReminderCycle(organizationId);
     }
   }
 

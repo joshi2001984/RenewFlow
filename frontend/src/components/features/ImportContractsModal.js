@@ -111,7 +111,7 @@ export default function ImportContractsModal({ open, onClose, onImported }) {
           type="file"
           accept=".csv,text/csv"
           onChange={handleFileSelect}
-          className="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 py-1.5 file:text-xs file:font-semibold file:text-white"
+          className="block w-full text-xs text-slate-300 file:mr-3 file:rounded-xl file:border file:border-slate-700/80 file:bg-slate-950 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-200"
         />
 
         <textarea
@@ -121,7 +121,7 @@ export default function ImportContractsModal({ open, onClose, onImported }) {
             setCsvText(e.target.value);
             setPreviewResult(null);
           }}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+          className="rf-input w-full rounded-xl border border-slate-700/80 bg-slate-950/90 p-3 font-mono text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
         />
 
         {error && (
@@ -158,7 +158,7 @@ export default function ImportContractsModal({ open, onClose, onImported }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-medium text-slate-200"
+            className="rf-btn-secondary rounded-xl border border-slate-700/80 px-4 py-2 text-xs font-medium text-slate-200"
           >
             Cancel
           </button>
@@ -166,7 +166,7 @@ export default function ImportContractsModal({ open, onClose, onImported }) {
             type="button"
             onClick={() => handleRun(true)}
             disabled={loading}
-            className="rounded-lg border border-indigo-500/50 bg-indigo-500/10 px-4 py-2 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/20"
+            className="rounded-xl border border-indigo-500/50 bg-indigo-500/10 px-4 py-2 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/20"
           >
             {loading ? "Checking..." : "Preview & Validate"}
           </button>
@@ -174,7 +174,7 @@ export default function ImportContractsModal({ open, onClose, onImported }) {
             type="button"
             onClick={() => handleRun(false)}
             disabled={loading || !previewResult || previewResult.errorCount > 0}
-            className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-40"
+            className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-40"
           >
             Commit Import
           </button>

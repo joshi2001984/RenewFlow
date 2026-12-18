@@ -13,6 +13,16 @@ const listNotificationsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional().default(20),
 });
 
+const listReminderJobsQuerySchema = z.object({
+  status: z
+    .enum(["all", "pending", "sent", "failed"])
+    .optional()
+    .default("all"),
+  page: z.coerce.number().int().min(1).optional().default(1),
+  limit: z.coerce.number().int().min(1).max(50).optional().default(10),
+});
+
 module.exports = {
   listNotificationsQuerySchema,
+  listReminderJobsQuerySchema,
 };

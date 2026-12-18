@@ -2,13 +2,17 @@ const { sendSuccess } = require("../utils/apiResponse");
 const reminderService = require("../services/reminderService");
 
 async function listJobs(req, res) {
-  const items = await reminderService.listReminderJobs({
+  const { status, page, limit } = req.validated?.query || req.query;
+  const result = await reminderService.listReminderJobs({
     organizationId: req.organizationId,
+    status,
+    page,
+    limit,
   });
 
   return sendSuccess(res, {
     statusCode: 200,
-    data: { items },
+    data: result,
     message: "Reminder jobs loaded",
   });
 }

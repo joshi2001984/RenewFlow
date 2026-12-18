@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/layout/AppShell";
+import { AppPageSkeleton, KpiCardsSkeleton, SkeletonLine } from "@/components/shared/Skeleton";
 import Select from "@/components/ui/Select";
 import {
   downloadAnalyticsCsv,
@@ -10,7 +11,7 @@ import {
   getSpendAnalytics,
 } from "@/lib/analyticsApi";
 import { getContractMeta } from "@/lib/contractApi";
-import { formatDate, formatMoney, riskBadgeClasses } from "@/lib/formatters";
+import { formatDate, formatMoney, formatRiskLabel, riskBadgeClasses } from "@/lib/formatters";
 import { useAuthSession } from "@/lib/useAuthSession";
 
 export default function AnalyticsPage() {
@@ -92,11 +93,7 @@ export default function AnalyticsPage() {
   }
 
   if (sessionLoading) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
-        <p className="text-sm">Loading analytics...</p>
-      </div>
-    );
+    return <AppPageSkeleton kpis={3} rows={4} />;
   }
 
   if (sessionError) {
@@ -138,7 +135,7 @@ export default function AnalyticsPage() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-white">Spend &amp; Renewal Analytics</h1>
@@ -150,7 +147,7 @@ export default function AnalyticsPage() {
             <button
               type="button"
               onClick={handleReset}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-500"
+              className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-500"
             >
               Reset Filters
             </button>
@@ -158,7 +155,7 @@ export default function AnalyticsPage() {
               type="button"
               onClick={handleExport}
               disabled={exporting || totals.contractsCount === 0}
-              className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-40"
+              className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-40"
             >
               {exporting ? "Exporting..." : "Export Filtered CSV"}
             </button>
@@ -166,14 +163,14 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Filters */}
-        <div className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="rf-card grid gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label className="block text-[11px] text-slate-400 mb-1">Renewal From</label>
             <input
               type="date"
               value={filters.startDate}
               onChange={(e) => setFilters((p) => ({ ...p, startDate: e.target.value }))}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+              className="rf-input w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-white"
             />
           </div>
           <div>
@@ -182,7 +179,7 @@ export default function AnalyticsPage() {
               type="date"
               value={filters.endDate}
               onChange={(e) => setFilters((p) => ({ ...p, endDate: e.target.value }))}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+              className="rf-input w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-white"
             />
           </div>
           <div>
@@ -224,7 +221,7 @@ export default function AnalyticsPage() {
               value={filters.category}
               onChange={(e) => setFilters((p) => ({ ...p, category: e.target.value }))}
               placeholder="All categories"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder-slate-500"
+              className="rf-input w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-white placeholder-slate-500"
             />
           </div>
         </div>
@@ -254,97 +251,149 @@ export default function AnalyticsPage() {
         )}
 
         {/* KPIs */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Filtered Contracts
-            </p>
-            <p className="mt-2 text-2xl font-bold text-white">
-              {loading ? "—" : totals.contractsCount}
-            </p>
+        {loading ? (
+          <KpiCardsSkeleton count={3} />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Filtered Contracts
+                </p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-white">
+                {totals.contractsCount}
+              </p>
+            </div>
+            <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Recurring Annual Spend
+                </p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 19h16M7 15l4-4 3 3 5-6" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-indigo-300">
+                {formatMoney(totals.recurringAnnualSpend, currency)}
+              </p>
+            </div>
+            <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  One-Time Fees (Separate)
+                </p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden="true">
+                    <rect x="2" y="6" width="20" height="12" rx="2" />
+                    <circle cx="12" cy="12" r="2" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-slate-200">
+                {formatMoney(totals.oneTimeSpend, currency)}
+              </p>
+            </div>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Recurring Annual Spend
-            </p>
-            <p className="mt-2 text-2xl font-bold text-indigo-300">
-              {loading ? "—" : formatMoney(totals.recurringAnnualSpend, currency)}
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              One-Time Fees (Separate)
-            </p>
-            <p className="mt-2 text-2xl font-bold text-slate-200">
-              {loading ? "—" : formatMoney(totals.oneTimeSpend, currency)}
-            </p>
-          </div>
-        </div>
+        )}
 
         {/* Breakdown Charts */}
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <h2 className="text-base font-semibold text-white">Spend by Category</h2>
-            <div className="mt-4 space-y-3">
-              {!spendData?.byCategory?.length ? (
+            <div className="mt-4 space-y-3.5">
+              {loading ? (
+                <>
+                  <SkeletonLine className="h-5 w-full" />
+                  <SkeletonLine className="h-5 w-5/6" />
+                  <SkeletonLine className="h-5 w-2/3" />
+                </>
+              ) : !spendData?.byCategory?.length ? (
                 <p className="text-sm text-slate-400">No matching spend data.</p>
               ) : (
-                spendData.byCategory.map((c) => (
-                  <div key={c.name}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-slate-200">
-                        {c.name} ({c.count})
-                      </span>
-                      <span className="text-slate-300">
-                        {formatMoney(c.annualizedAmount, currency)}
-                      </span>
+                spendData.byCategory.map((c) => {
+                  const sharePct =
+                    totals.recurringAnnualSpend > 0
+                      ? Math.round((c.annualizedAmount / totals.recurringAnnualSpend) * 100)
+                      : 0;
+                  return (
+                    <div key={c.name} className="group">
+                      <div className="flex justify-between text-xs mb-1.5">
+                        <span className="font-medium text-slate-200">
+                          {c.name} ({c.count})
+                        </span>
+                        <span className="text-slate-300 tabular-nums">
+                          <span className="text-slate-400 mr-1.5">{sharePct}%</span>
+                          &bull; {formatMoney(c.annualizedAmount, currency)}
+                        </span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-400 transition-all duration-300"
+                          style={{
+                            width: `${Math.max(
+                              5,
+                              Math.round((c.annualizedAmount / maxCategory) * 100)
+                            )}%`,
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-indigo-500"
-                        style={{
-                          width: `${Math.max(
-                            5,
-                            Math.round((c.annualizedAmount / maxCategory) * 100)
-                          )}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <h2 className="text-base font-semibold text-white">Top Vendors by Spend</h2>
-            <div className="mt-4 space-y-3">
-              {!spendData?.byVendor?.length ? (
+            <div className="mt-4 space-y-3.5">
+              {loading ? (
+                <>
+                  <SkeletonLine className="h-5 w-full" />
+                  <SkeletonLine className="h-5 w-5/6" />
+                  <SkeletonLine className="h-5 w-2/3" />
+                </>
+              ) : !spendData?.byVendor?.length ? (
                 <p className="text-sm text-slate-400">No matching vendor spend.</p>
               ) : (
-                spendData.byVendor.map((v) => (
-                  <div key={v.id}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-slate-200">
-                        {v.name} ({v.count})
-                      </span>
-                      <span className="text-slate-300">
-                        {formatMoney(v.annualizedAmount, currency)}
-                      </span>
+                spendData.byVendor.map((v) => {
+                  const sharePct =
+                    totals.recurringAnnualSpend > 0
+                      ? Math.round((v.annualizedAmount / totals.recurringAnnualSpend) * 100)
+                      : 0;
+                  return (
+                    <div key={v.id} className="group">
+                      <div className="flex justify-between text-xs mb-1.5">
+                        <span className="font-medium text-slate-200">
+                          {v.name} ({v.count})
+                        </span>
+                        <span className="text-slate-300 tabular-nums">
+                          <span className="text-slate-400 mr-1.5">{sharePct}%</span>
+                          &bull; {formatMoney(v.annualizedAmount, currency)}
+                        </span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
+                          style={{
+                            width: `${Math.max(
+                              5,
+                              Math.round((v.annualizedAmount / maxVendor) * 100)
+                            )}%`,
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-emerald-500"
-                        style={{
-                          width: `${Math.max(
-                            5,
-                            Math.round((v.annualizedAmount / maxVendor) * 100)
-                          )}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
@@ -352,7 +401,7 @@ export default function AnalyticsPage() {
 
         {/* Department Spend & 12-Month Forecast */}
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <h2 className="text-base font-semibold text-white">Spend by Department</h2>
             <div className="mt-4 space-y-3">
               {!spendData?.byDepartment?.length ? (
@@ -361,12 +410,12 @@ export default function AnalyticsPage() {
                 spendData.byDepartment.map((d) => (
                   <div
                     key={d.id}
-                    className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs"
                   >
                     <span className="text-slate-200">
                       {d.name} ({d.count})
                     </span>
-                    <span className="font-semibold text-white">
+                    <span className="font-semibold text-white tabular-nums">
                       {formatMoney(d.annualizedAmount, currency)}
                     </span>
                   </div>
@@ -375,30 +424,31 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <div className="lg:col-span-2 rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <h2 className="text-base font-semibold text-white">
               12-Month Renewal Forecast
             </h2>
-            <div className="mt-6 grid grid-cols-12 gap-2 items-end h-44">
+            <div className="mt-8 grid grid-cols-12 gap-2 items-end h-44">
               {(renewalData?.forecast12Months || []).map((m) => {
                 const heightPct = m.annualizedAmount
-                  ? Math.max(12, Math.round((m.annualizedAmount / maxForecast) * 100))
+                  ? Math.max(14, Math.round((m.annualizedAmount / maxForecast) * 100))
                   : m.count > 0
                   ? 16
-                  : 4;
+                  : 5;
                 return (
                   <div
                     key={m.key}
-                    className="flex flex-col items-center gap-1.5 h-full justify-end"
-                    title={`${m.label}: ${m.count} contracts (${formatMoney(
-                      m.annualizedAmount,
-                      currency
-                    )})`}
+                    className="relative group flex flex-col items-center gap-1.5 h-full justify-end"
                   >
-                    <span className="text-[10px] text-slate-400">{m.count}</span>
-                    <div className="w-full flex-1 flex items-end">
+                    <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[10px] font-medium text-white shadow-lg opacity-0 transition-opacity group-hover:opacity-100">
+                      {m.label}: {m.count} &bull; {formatMoney(m.annualizedAmount, currency)}
+                    </div>
+                    <span className="text-[10px] font-medium text-slate-400 group-hover:text-indigo-300 transition-colors">
+                      {m.count}
+                    </span>
+                    <div className="w-full flex-1 flex items-end rounded-md bg-slate-950/40 p-0.5">
                       <div
-                        className="w-full rounded-t bg-indigo-500/80"
+                        className="w-full rounded bg-gradient-to-t from-indigo-600 to-indigo-400 group-hover:from-indigo-500 group-hover:to-indigo-300 transition-all duration-300"
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
@@ -413,7 +463,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Filtered Records Table */}
-        <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+        <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
           <h2 className="text-base font-semibold text-white mb-4">
             Filtered Contracts ({renewalData?.items?.length || 0})
           </h2>
@@ -434,7 +484,7 @@ export default function AnalyticsPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-800">
                   {renewalData.items.map((item) => (
-                    <tr key={item.id}>
+                    <tr key={item.id} className="hover:bg-slate-800/35 transition-colors">
                       <td className="py-2.5 pr-3 font-semibold text-white">
                         <Link href={`/contracts/${item.id}`} className="hover:text-indigo-300">
                           {item.title}
@@ -450,7 +500,7 @@ export default function AnalyticsPage() {
                       </td>
                       <td className="py-2.5">
                         <span className={`rounded-full px-2 py-0.5 text-[10px] ${riskBadgeClasses(item.riskLevel)}`}>
-                          {item.riskLevel}
+                          {formatRiskLabel(item.riskLevel)}
                         </span>
                       </td>
                     </tr>

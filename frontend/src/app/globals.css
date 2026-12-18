@@ -96,6 +96,100 @@ samp,
   background-color: var(--color-slate-500);
 }
 
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  textarea {
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):hover:not(:disabled):not(:focus),
+  textarea:hover:not(:disabled):not(:focus) {
+    border-color: var(--color-slate-500);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+  textarea:focus {
+    border-color: var(--color-indigo-500);
+    box-shadow: 0 0 0 3px rgb(99 102 241 / 0.2);
+    outline: none;
+  }
+
+  button,
+  a {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid rgb(99 102 241 / 0.6);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .rf-card {
+    border-radius: 1rem;
+    border: 1px solid var(--color-slate-800);
+    background-color: var(--color-slate-900);
+    box-shadow: 0 1px 2px 0 rgb(2 6 23 / 0.16);
+  }
+
+  .rf-input {
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--color-slate-700) 80%, transparent);
+    background-color: color-mix(in oklab, var(--color-slate-950) 90%, transparent);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px 0 rgb(2 6 23 / 0.12);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .rf-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background-color: var(--color-indigo-500);
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgb(2 6 23 / 0.2);
+  }
+
+  .rf-btn-primary:hover:not(:disabled) {
+    background-color: var(--color-indigo-400);
+  }
+
+  .rf-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--color-slate-700) 80%, transparent);
+    background-color: var(--color-slate-950);
+    font-weight: 500;
+    color: var(--color-slate-200);
+    box-shadow: 0 1px 2px 0 rgb(2 6 23 / 0.12);
+  }
+
+  .rf-btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-slate-500);
+  }
+
+  .rf-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background-color: var(--color-rose-600);
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgb(2 6 23 / 0.2);
+  }
+
+  .rf-btn-danger:hover:not(:disabled) {
+    background-color: var(--color-rose-500);
+  }
+}
+
 /* Keep headings and surface text crisp in Light Mode while preserving white ink on solid colored buttons/badges */
 html[data-theme="light"] .text-white:not(:is(
   [class*="bg-indigo-500"]:not([class*="bg-indigo-500/"]),

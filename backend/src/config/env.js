@@ -44,6 +44,7 @@ const env = {
   smtpFrom: process.env.SMTP_FROM || "RenewFlow <no-reply@renewflow.local>",
   platformAlertEmail: process.env.PLATFORM_ALERT_EMAIL || "",
   emailProviderApiKey: process.env.EMAIL_PROVIDER_API_KEY || "",
+  reminderIntervalMinutes: Math.max(1, Number(process.env.REMINDER_INTERVAL_MINUTES) || 5),
 };
 
 module.exports = env;

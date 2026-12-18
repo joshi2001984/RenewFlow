@@ -11,6 +11,8 @@ import { archiveVendor, getVendorById, updateVendor } from "@/lib/vendorApi";
 import {
   formatDate,
   formatMoney,
+  formatRiskLabel,
+  formatStatusLabel,
   riskBadgeClasses,
   statusBadgeClasses,
 } from "@/lib/formatters";
@@ -104,7 +106,7 @@ export default function VendorDetailPage() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-5xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex items-center gap-2 text-sm text-slate-400">
           <Link href="/vendors" className="hover:text-white">
             Vendors
@@ -140,7 +142,7 @@ export default function VendorDetailPage() {
                         : "border border-slate-700 bg-slate-800 text-slate-400"
                     }`}
                   >
-                    {vendor.status}
+                    {formatStatusLabel(vendor.status)}
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-slate-400">{vendor.category}</p>
@@ -159,7 +161,7 @@ export default function VendorDetailPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href={`/contracts/new?vendorId=${vendor.id}`}
-                  className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
+                  className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
                 >
                   + Add Contract
                 </Link>
@@ -168,14 +170,14 @@ export default function VendorDetailPage() {
                     <button
                       type="button"
                       onClick={() => setEditOpen(true)}
-                      className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
+                      className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
                     >
                       Edit Vendor
                     </button>
                     <button
                       type="button"
                       onClick={() => setArchiveOpen(true)}
-                      className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-200 hover:bg-rose-500/20"
+                      className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-200 hover:bg-rose-500/20"
                     >
                       {vendor.status === "archived" ? "Restore Vendor" : "Archive Vendor"}
                     </button>
@@ -185,7 +187,7 @@ export default function VendorDetailPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+              <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
                 <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
                   Related Contracts
                 </p>
@@ -193,7 +195,7 @@ export default function VendorDetailPage() {
                   {summary?.contractCount ?? 0}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+              <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
                 <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
                   Annualized Spend
                 </p>
@@ -204,7 +206,7 @@ export default function VendorDetailPage() {
                   )}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+              <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
                 <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
                   Upcoming Renewals
                 </p>
@@ -215,7 +217,7 @@ export default function VendorDetailPage() {
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+              <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
                 <h2 className="text-base font-semibold text-white">Primary Contact</h2>
                 <dl className="mt-4 space-y-3 text-sm">
                   <div className="flex justify-between gap-4">
@@ -233,7 +235,7 @@ export default function VendorDetailPage() {
                 </dl>
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+              <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-semibold text-white">Notes &amp; Related Contracts</h2>
                   <Link
@@ -267,10 +269,10 @@ export default function VendorDetailPage() {
                           </div>
                           <div className="flex items-center justify-end gap-1.5">
                             <span className={`rounded-full px-2 py-0.5 text-[10px] ${statusBadgeClasses(c.status)}`}>
-                              {c.status}
+                              {formatStatusLabel(c.status)}
                             </span>
                             <span className={`rounded-full px-2 py-0.5 text-[10px] ${riskBadgeClasses(c.riskLevel)}`}>
-                              {c.riskLevel}
+                              {formatRiskLabel(c.riskLevel)}
                             </span>
                           </div>
                         </div>

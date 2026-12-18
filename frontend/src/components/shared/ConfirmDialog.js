@@ -27,7 +27,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-500 disabled:opacity-50"
+            className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-500 disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -35,10 +35,10 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${
+            className={`rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-50 ${
               danger
-                ? "bg-rose-600 hover:bg-rose-500"
-                : "bg-indigo-500 hover:bg-indigo-400"
+                ? "rf-btn-danger bg-rose-600 hover:bg-rose-500"
+                : "rf-btn-primary bg-indigo-500 hover:bg-indigo-400"
             }`}
           >
             {loading ? "Please wait..." : confirmLabel}

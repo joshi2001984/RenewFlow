@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import AuthPageShell from "@/components/layout/AuthPageShell";
 import PasswordInput from "@/components/ui/PasswordInput";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import { registerAccount } from "@/lib/authApi";
 
 export default function RegisterPage() {
@@ -83,14 +83,11 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12">
-      <div className="fixed top-4 right-4 z-30">
-        <ThemeToggle />
-      </div>
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-8 shadow-xl">
+    <AuthPageShell>
+      <div className="rf-card w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/95 p-8 shadow-2xl backdrop-blur-md">
         <div className="mb-6">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-400">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-500 text-xs font-bold text-white">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-indigo-500 text-xs font-bold text-white shadow-sm">
               RF
             </span>
             RenewFlow
@@ -128,7 +125,7 @@ export default function RegisterPage() {
               value={form.name}
               onChange={handleChange}
               placeholder="Maya Patel"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
             />
             {fieldErrors.name && (
               <p className="mt-1 text-xs text-rose-400">{fieldErrors.name}</p>
@@ -147,7 +144,7 @@ export default function RegisterPage() {
               value={form.email}
               onChange={handleChange}
               placeholder="maya@company.com"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
             />
             {fieldErrors.email && (
               <p className="mt-1 text-xs text-rose-400">{fieldErrors.email}</p>
@@ -166,7 +163,7 @@ export default function RegisterPage() {
               value={form.company}
               onChange={handleChange}
               placeholder="Acme Corp"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="rf-input mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
             />
             {fieldErrors.company && (
               <p className="mt-1 text-xs text-rose-400">{fieldErrors.company}</p>
@@ -210,7 +207,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 w-full rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60 transition"
+            className="rf-btn-primary mt-2 w-full rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60 transition"
           >
             {submitting ? "Creating workspace..." : "Create Account"}
           </button>
@@ -223,6 +220,6 @@ export default function RegisterPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </AuthPageShell>
   );
 }

@@ -3,12 +3,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/layout/AppShell";
+import {
+  AppPageSkeleton,
+  KpiCardsSkeleton,
+  ListSkeleton,
+  TableSkeleton,
+} from "@/components/shared/Skeleton";
 import { getDashboardSummary } from "@/lib/analyticsApi";
 import {
   formatAuditAction,
   formatDate,
   formatDateTime,
   formatMoney,
+  formatRiskLabel,
   riskBadgeClasses,
 } from "@/lib/formatters";
 import { useAuthSession } from "@/lib/useAuthSession";
@@ -46,11 +53,7 @@ export default function DashboardPage() {
   }, [session]);
 
   if (sessionLoading) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
-        <p className="text-sm">Loading your workspace...</p>
-      </div>
-    );
+    return <AppPageSkeleton kpis={4} rows={4} />;
   }
 
   if (sessionError) {
@@ -92,7 +95,7 @@ export default function DashboardPage() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-white">
@@ -107,19 +110,19 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/onboarding"
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
+              className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
             >
               Workspace Setup
             </Link>
             <Link
               href="/vendors"
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
+              className="rf-btn-secondary rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-slate-500"
             >
               Add Vendor
             </Link>
             <Link
               href="/contracts/new"
-              className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
+              className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
             >
               + Add Contract
             </Link>
@@ -145,96 +148,131 @@ export default function DashboardPage() {
         )}
 
         {/* Clickable KPI Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link
-            href="/contracts?status=active"
-            className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:border-indigo-500/50 transition"
-          >
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Active Contracts
-            </p>
-            <p className="mt-2 text-2xl font-bold text-white">
-              {loadingSummary ? "—" : kpis.activeContractsCount}
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              {kpis.draftContractsCount} drafts saved
-            </p>
-          </Link>
+        {loadingSummary ? (
+          <KpiCardsSkeleton count={4} />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Link
+              href="/contracts?status=active"
+              className="group rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5 hover:-translate-y-0.5 hover:border-indigo-500/50 hover:shadow-md transition-all"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Active Contracts
+                </p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M14 3v5h5" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-white">
+                {kpis.activeContractsCount}
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                {kpis.draftContractsCount} drafts saved
+              </p>
+            </Link>
 
-          <Link
-            href="/contracts?renewalWindow=30"
-            className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:border-indigo-500/50 transition"
-          >
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Upcoming Renewals (30d)
-            </p>
-            <p className="mt-2 text-2xl font-bold text-amber-300">
-              {loadingSummary ? "—" : kpis.upcomingRenewals30Count}
-            </p>
-            <p className="mt-1 text-xs text-slate-400">Next 30 days</p>
-          </Link>
+            <Link
+              href="/contracts?renewalWindow=30"
+              className="group rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5 hover:-translate-y-0.5 hover:border-amber-500/50 hover:shadow-md transition-all"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Upcoming Renewals (30d)
+                </p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 2" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-amber-300">
+                {kpis.upcomingRenewals30Count}
+              </p>
+              <p className="mt-1 text-xs text-slate-400">Next 30 days</p>
+            </Link>
 
-          <Link
-            href="/contracts?status=active"
-            className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:border-indigo-500/50 transition"
-          >
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Annual Recurring Spend
-            </p>
-            <p className="mt-2 text-2xl font-bold text-indigo-300">
-              {loadingSummary ? "—" : formatMoney(kpis.totalAnnualizedSpend, currency)}
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              One-time: {formatMoney(kpis.oneTimeSpendTotal, currency)}
-            </p>
-          </Link>
+            <Link
+              href="/contracts?status=active"
+              className="group rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md transition-all"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Annual Recurring Spend
+                </p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 19h16M7 15l4-4 3 3 5-6" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-indigo-300">
+                {formatMoney(kpis.totalAnnualizedSpend, currency)}
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                One-time: {formatMoney(kpis.oneTimeSpendTotal, currency)}
+              </p>
+            </Link>
 
-          <Link
-            href="/contracts?riskLevel=high"
-            className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:border-rose-500/50 transition"
-          >
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              High Risk Contracts
-            </p>
-            <p className="mt-2 text-2xl font-bold text-rose-300">
-              {loadingSummary ? "—" : kpis.highRiskCount}
-            </p>
-            <p className="mt-1 text-xs text-slate-400">Needs immediate review</p>
-          </Link>
-        </div>
+            <Link
+              href="/contracts?riskLevel=high"
+              className="group rf-card rounded-2xl border border-slate-800 bg-slate-900 p-5 hover:-translate-y-0.5 hover:border-rose-500/50 hover:shadow-md transition-all"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  High Risk Contracts
+                </p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-rose-300">
+                {kpis.highRiskCount}
+              </p>
+              <p className="mt-1 text-xs text-slate-400">Needs immediate review</p>
+            </Link>
+          </div>
+        )}
 
         {/* Charts Row */}
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-white">
                 Renewal Forecast (Next 6 Months)
               </h2>
-              <Link href="/contracts" className="text-xs text-indigo-400 hover:underline">
+              <Link href="/contracts" className="text-xs font-medium text-indigo-400 hover:underline">
                 View all
               </Link>
             </div>
-            <div className="mt-6 grid grid-cols-6 gap-3 items-end h-44">
+            <div className="mt-8 grid grid-cols-6 gap-3 items-end h-44">
               {(summary?.renewalsByMonth || []).map((m) => {
                 const heightPct = m.annualizedAmount
-                  ? Math.max(12, Math.round((m.annualizedAmount / maxMonthSpend) * 100))
+                  ? Math.max(14, Math.round((m.annualizedAmount / maxMonthSpend) * 100))
                   : m.count > 0
                   ? 16
-                  : 4;
+                  : 5;
                 return (
                   <Link
                     key={m.key}
                     href="/contracts?status=active"
-                    className="flex flex-col items-center gap-2 group h-full justify-end"
-                    title={`${m.label}: ${m.count} contracts (${formatMoney(
-                      m.annualizedAmount,
-                      currency
-                    )})`}
+                    className="relative flex flex-col items-center gap-2 group h-full justify-end"
                   >
-                    <span className="text-[11px] text-slate-400">{m.count}</span>
-                    <div className="w-full max-w-[36px] flex-1 flex items-end">
+                    <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[10px] font-medium text-white shadow-lg opacity-0 transition-opacity group-hover:opacity-100">
+                      {m.count} &bull; {formatMoney(m.annualizedAmount, currency)}
+                    </div>
+                    <span className="text-[11px] font-medium text-slate-400 group-hover:text-indigo-300 transition-colors">
+                      {m.count}
+                    </span>
+                    <div className="w-full max-w-[38px] flex-1 flex items-end rounded-lg bg-slate-950/50 p-0.5">
                       <div
-                        className="w-full rounded-t-md bg-indigo-500/80 group-hover:bg-indigo-400 transition-all"
+                        className="w-full rounded-md bg-gradient-to-t from-indigo-600 to-indigo-400 group-hover:from-indigo-500 group-hover:to-indigo-300 transition-all duration-300"
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
@@ -245,12 +283,12 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-white">
                 Annual Spend by Category
               </h2>
-              <Link href="/contracts?status=active" className="text-xs text-indigo-400 hover:underline">
+              <Link href="/contracts?status=active" className="text-xs font-medium text-indigo-400 hover:underline">
                 Filter contracts
               </Link>
             </div>
@@ -259,29 +297,34 @@ export default function DashboardPage() {
                 Add active recurring contracts to see your category spend breakdown.
               </p>
             ) : (
-              <div className="mt-5 space-y-3">
+              <div className="mt-5 space-y-3.5">
                 {summary.spendByCategory.map((cat) => {
                   const pct = Math.max(
                     6,
                     Math.round((cat.annualizedAmount / maxCategorySpend) * 100)
                   );
+                  const sharePct =
+                    kpis.totalAnnualizedSpend > 0
+                      ? Math.round((cat.annualizedAmount / kpis.totalAnnualizedSpend) * 100)
+                      : 0;
                   return (
                     <Link
                       key={cat.category}
                       href={`/contracts?category=${encodeURIComponent(cat.category)}`}
                       className="block group"
                     >
-                      <div className="flex items-center justify-between text-xs mb-1">
-                        <span className="font-medium text-slate-200 group-hover:text-indigo-300">
+                      <div className="flex items-center justify-between text-xs mb-1.5">
+                        <span className="font-medium text-slate-200 group-hover:text-indigo-300 transition-colors">
                           {cat.category} ({cat.count})
                         </span>
-                        <span className="text-slate-300">
-                          {formatMoney(cat.annualizedAmount, currency)}
+                        <span className="text-slate-300 tabular-nums">
+                          <span className="text-slate-400 mr-1.5">{sharePct}%</span>
+                          &bull; {formatMoney(cat.annualizedAmount, currency)}
                         </span>
                       </div>
-                      <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                      <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-indigo-500 group-hover:bg-indigo-400 transition-all"
+                          className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-400 group-hover:from-indigo-400 group-hover:to-sky-400 transition-all duration-300"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -293,16 +336,20 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Upcoming Renewals & Recent Activity */}
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900 p-6">
+        {/* Upcoming Renewals & Recent Activity (Stacked One by One) */}
+        <div className="space-y-6">
+          <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-white">Upcoming Renewals</h2>
               <Link href="/contracts?status=active" className="text-xs text-indigo-400 hover:underline">
                 View all contracts
               </Link>
             </div>
-            {!summary || summary.upcomingRenewals.length === 0 ? (
+            {loadingSummary ? (
+              <div className="mt-4">
+                <TableSkeleton rows={3} cols={4} />
+              </div>
+            ) : !summary || summary.upcomingRenewals.length === 0 ? (
               <p className="mt-6 text-sm text-slate-400">
                 No upcoming renewals scheduled yet.
               </p>
@@ -321,7 +368,7 @@ export default function DashboardPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-800">
                     {summary.upcomingRenewals.map((item) => (
-                      <tr key={item.id}>
+                      <tr key={item.id} className="hover:bg-slate-800/35 transition-colors">
                         <td className="py-3 pr-3">
                           <div className="font-semibold text-white">{item.title}</div>
                           <div className="text-slate-400">{item.vendorName}</div>
@@ -341,7 +388,7 @@ export default function DashboardPage() {
                               item.riskLevel
                             )}`}
                           >
-                            {item.riskLevel}
+                            {formatRiskLabel(item.riskLevel)}
                           </span>
                         </td>
                         <td className="py-3 text-right">
@@ -360,18 +407,22 @@ export default function DashboardPage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <div className="rf-card rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <h2 className="text-base font-semibold text-white">Recent Activity</h2>
-            {!summary || summary.recentActivity.length === 0 ? (
+            {loadingSummary ? (
+              <div className="mt-4">
+                <ListSkeleton items={3} />
+              </div>
+            ) : !summary || summary.recentActivity.length === 0 ? (
               <p className="mt-6 text-sm text-slate-400">
                 No audit events recorded yet.
               </p>
             ) : (
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {summary.recentActivity.map((log) => (
                   <li
                     key={log.id}
-                    className="rounded-lg border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs"
+                    className="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-indigo-300">

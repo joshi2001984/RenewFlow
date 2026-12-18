@@ -6,10 +6,14 @@ import { useSearchParams } from "next/navigation";
 import AppShell from "@/components/layout/AppShell";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
+import { AppPageSkeleton, ListSkeleton } from "@/components/shared/Skeleton";
 import {
+  formatBillingFrequency,
   formatDate,
   formatDateTime,
+  formatDecisionLabel,
   formatMoney,
+  formatStatusLabel,
   statusBadgeClasses,
 } from "@/lib/formatters";
 import {
@@ -130,11 +134,7 @@ function ApprovalsContent() {
   }
 
   if (sessionLoading) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
-        <p className="text-sm">Loading approvals...</p>
-      </div>
-    );
+    return <AppPageSkeleton rows={4} />;
   }
 
   if (sessionError) {
@@ -159,7 +159,7 @@ function ApprovalsContent() {
 
   return (
     <AppShell session={session}>
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="w-full space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-white">Approvals</h1>
           <p className="mt-1 text-sm text-slate-400">
@@ -197,9 +197,7 @@ function ApprovalsContent() {
         )}
 
         {loading ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-10 text-center text-sm text-slate-400">
-            Loading approval requests...
-          </div>
+          <ListSkeleton items={4} />
         ) : data.items.length === 0 ? (
           <EmptyState
             title="No renewal requests in this tab"
@@ -243,12 +241,12 @@ function ApprovalsContent() {
                           : "draft"
                       )}`}
                     >
-                      {req.status}
+                      {formatStatusLabel(req.status)}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-slate-400">
                     {req.contract?.vendorName} &bull; Decision:{" "}
-                    <strong className="text-slate-200 uppercase">{req.decision}</strong>
+                    <strong className="text-slate-200">{formatDecisionLabel(req.decision)}</strong>
                   </p>
                   <p className="mt-1 text-[11px] text-slate-500">
                     Requested by {req.requestedBy?.name || "Member"} on{" "}
@@ -297,7 +295,7 @@ function ApprovalsContent() {
                             selectedDetail.originalAmount,
                             selectedDetail.originalCurrency
                           )}{" "}
-                          / {selectedDetail.originalBillingFrequency}
+                          / {formatBillingFrequency(selectedDetail.originalBillingFrequency)}
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -310,7 +308,7 @@ function ApprovalsContent() {
 
                     <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 text-xs space-y-2">
                       <p className="font-semibold uppercase tracking-wider text-indigo-300">
-                        Requested ({selectedDetail.decision.toUpperCase()})
+                        Requested ({formatDecisionLabel(selectedDetail.decision)})
                       </p>
                       {selectedDetail.decision === "renew" ? (
                         <>
@@ -321,7 +319,7 @@ function ApprovalsContent() {
                                 selectedDetail.proposedAmount,
                                 selectedDetail.originalCurrency
                               )}{" "}
-                              / {selectedDetail.proposedBillingFrequency}
+                              / {formatBillingFrequency(selectedDetail.proposedBillingFrequency)}
                             </span>
                           </div>
                           <div className="flex justify-between">
@@ -391,7 +389,7 @@ function ApprovalsContent() {
                             setActionText("");
                             setActionModal({ type: "approve" });
                           }}
-                          className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                          className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
                         >
                           Approve
                         </button>
@@ -401,7 +399,7 @@ function ApprovalsContent() {
                             setActionText("");
                             setActionModal({ type: "changes" });
                           }}
-                          className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/20"
+                          className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/20"
                         >
                           Request Changes
                         </button>
@@ -411,7 +409,7 @@ function ApprovalsContent() {
                             setActionText("");
                             setActionModal({ type: "reject" });
                           }}
-                          className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/20"
+                          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/20"
                         >
                           Reject
                         </button>
@@ -425,7 +423,7 @@ function ApprovalsContent() {
                           setActionText("");
                           setActionModal({ type: "complete" });
                         }}
-                        className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400"
+                        className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400"
                       >
                         Complete &amp; Apply to Contract
                       </button>
@@ -436,7 +434,7 @@ function ApprovalsContent() {
                         selectedDetail.requestedBy?.id === session.user.id) && (
                         <Link
                           href={`/renewals/${selectedDetail.contractId}/review?requestId=${selectedDetail.id}`}
-                          className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400"
+                          className="rf-btn-primary rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400"
                         >
                           Edit &amp; Resubmit
                         </Link>
@@ -511,13 +509,13 @@ function ApprovalsContent() {
                   ? "Enter reason for rejection..."
                   : "Describe what needs to be updated..."
               }
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-white"
+              className="rf-input w-full rounded-xl border border-slate-700/80 bg-slate-950/90 p-3 text-sm text-white"
             />
             <div className="flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setActionModal(null)}
-                className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-200"
+                className="rf-btn-secondary rounded-xl border border-slate-700/80 px-4 py-2 text-xs text-slate-200"
               >
                 Cancel
               </button>
@@ -525,7 +523,7 @@ function ApprovalsContent() {
                 type="button"
                 onClick={handleExecuteAction}
                 disabled={actionLoading}
-                className={`rounded-lg px-4 py-2 text-xs font-semibold text-white ${
+                className={`rounded-xl px-4 py-2 text-xs font-semibold text-white ${
                   actionModal.type === "reject"
                     ? "bg-rose-600 hover:bg-rose-500"
                     : "bg-amber-600 hover:bg-amber-500"

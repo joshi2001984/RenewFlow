@@ -36,8 +36,14 @@ export function deleteNotification(id) {
   });
 }
 
-export function listReminderJobs() {
-  return apiRequest("/reminders/jobs", {
+export function listReminderJobs(params = {}) {
+  const qs = new URLSearchParams();
+  if (params.status && params.status !== "all") qs.set("status", params.status);
+  if (params.page) qs.set("page", String(params.page));
+  if (params.limit) qs.set("limit", String(params.limit));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+
+  return apiRequest(`/reminders/jobs${suffix}`, {
     method: "GET",
     cache: "no-store",
   });
